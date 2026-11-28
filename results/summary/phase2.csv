@@ -1,0 +1,4 @@
+book,sharpe,sharpe_dev,sharpe_holdout,gross_sharpe,cagr,max_dd,trades,win_rate,avg_hold_days,avg_open_pairs
+Phase 2 raw,0.2684,0.3249,0.149,0.2684,0.0073,-0.0609,1769.0,0.615,24.1261,21.0138
+Phase 2 + costs,0.0658,0.1323,-0.0759,0.2684,0.0015,-0.0637,1769.0,0.606,24.1261,21.0138
+Phase 2.5,0.0301,0.2609,-0.463,0.2781,0.0004,-0.052,1973.0,0.591,17.4648,16.966

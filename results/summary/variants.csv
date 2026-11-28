@@ -1,0 +1,12 @@
+variant,grid_median_sharpe_dev,phase25_sharpe_dev,kept,why
+"2y formation, 40 pairs, 1 per stock, p-value rank",0.112,0.261,chosen,Best of the p-value-ranked designs; the guide ranks by p-value
+"2y formation, 10 pairs",0.057,0.418,no,Too few pairs: one blow-up dominates
+"2y formation, 20 pairs",-0.037,0.116,no,Lower than 40 pairs
+"2y formation, 60 pairs",0.086,0.124,no,Weaker pairs dilute the edge
+"2y formation, 80 pairs",-0.026,0.098,no,Weaker pairs dilute the edge
+"2y formation, 40 pairs, up to 3 per stock",-0.121,0.039,no,One stock's news hits several pairs
+"2y formation, 40 pairs, ranked by half-life",0.242,0.277,no,"Higher here, but −0.60 at 10 pairs and −0.13 at 20: not robust"
+"1y formation, 40 pairs",-0.07,0.038,no,"Shorter window, noisier cointegration"
+"1y formation, 60 pairs",0.092,0.182,no,Below the 2y design
+Inverse-volatility pair sizing,-0.003,0.153,no,Volatile pairs carry more of the edge
+Enter only when z turns back inside the band,-0.095,-0.07,no,Misses most of the reversion

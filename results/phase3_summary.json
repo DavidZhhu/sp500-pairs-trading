@@ -1,0 +1,50 @@
+{
+  "books": {
+    "Phase 3 walk-forward (trailing in-sample)": {
+      "sharpe": 0.17706468920966978,
+      "cagr": 0.004105664262515463,
+      "ann_vol": 0.024884462982397142,
+      "max_dd": -0.04731502349303507,
+      "total_return": 0.03357323278261304,
+      "days": 2031,
+      "sharpe_dev": 0.2832938717669893,
+      "sharpe_holdout": -0.09565781920242865
+    },
+    "Phase 3 walk-forward (formation in-sample)": {
+      "sharpe": 0.0835797877171004,
+      "cagr": 0.001990742947612034,
+      "ann_vol": 0.028724858431490183,
+      "max_dd": -0.05346015836059104,
+      "total_return": 0.016157636513906448,
+      "days": 2031,
+      "sharpe_dev": 0.16411087729343618,
+      "sharpe_holdout": -0.09526321738601061
+    },
+    "Phase 2.5 defaults (fixed)": {
+      "sharpe": 0.030087554589823956,
+      "cagr": 0.00043595331100054757,
+      "ann_vol": 0.024219067528602922,
+      "max_dd": -0.051958939070554044,
+      "total_return": 0.0035189875843124607,
+      "days": 2031,
+      "sharpe_dev": 0.2608533675966677,
+      "sharpe_holdout": -0.46297248408627995
+    },
+    "Single split: dev winner": {
+      "sharpe": 0.4000129664036818,
+      "cagr": 0.009152673732023997,
+      "ann_vol": 0.023463837204272902,
+      "max_dd": -0.04476345467794052,
+      "total_return": 0.07619390941817072,
+      "days": 2031,
+      "sharpe_dev": 0.5575936779566955,
+      "sharpe_holdout": 0.04401994082581866
+    }
+  },
+  "single_split": {
+    "dev_winner": "2.0/0.5/3.5/40",
+    "rank_in_holdout": 23,
+    "spearman": 0.599977416440831
+  },
+  "grid_median_sharpe": 0.03838881286994186
+}

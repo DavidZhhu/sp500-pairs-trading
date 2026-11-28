@@ -1,0 +1,57 @@
+Splits recorded: 164  |  ok: 123, spinoff-style factor (not a real split; check for spinoff break): 41
+
+Anomalies (in window = in index or 1y lookback before joining):
+in_window                  in_window  outside
+type                                         
+possible_unrecorded_split          2      114
+price_jump                        28      304
+reappear                           0        3
+volume_gap                         2       23
+
+26 tickers with in-window anomalies -> /Users/davidzhu/Desktop/PAIR_TRADING/data/checks/anomalies.csv
+
+Coverage: 99.07% of in-index trading days have a price; 23 tickers below 99%, 22 below 90%
+Outputs in /Users/davidzhu/Desktop/PAIR_TRADING/data/checks
+                 bankruptcy             3
+                 delist                 3
+                 fund_liquidation       1
+                 merger_delist          8
+none             acquisition_delist     1
+                 bank_failure           4
+                 bankruptcy_news        1
+                 earnings               5
+                 market_shock           8
+                 news                  12
+                 vendor_quirk           1
+
+175 events -> /Users/davidzhu/Desktop/PAIR_TRADING/data/corporate_events.csv
+10 need a human look (unreviewed / UNVERIFIED):
+ticker       date         event_type                                                        source_note
+   AVB 2026-08-17      merger_delist Merged with Equity Residential into Vivmark, Aug 2026 (UNVERIFIED)
+  BBBY 2023-09-29             delist                                Series ends early; cause UNVERIFIED
+   CMA 2026-01-30             delist                                Series ends early; cause UNVERIFIED
+  CTRA 2026-05-06 acquisition_delist                    Acquired by Devon Energy, May 2026 (UNVERIFIED)
+   DAY 2026-02-03 acquisition_delist              Taken private by Thoma Bravo, early 2026 (UNVERIFIED)
+    EA 2026-08-04 acquisition_delist                                   Taken private, 2026 (UNVERIFIED)
+  HOLX 2026-04-06 acquisition_delist                               Taken private, Apr 2026 (UNVERIFIED)
+  MRNA 2026-08-19               news                   Real move (199M shares traded); cause UNVERIFIED
+   SEE 2026-04-08 acquisition_delist                       Taken private by CD&R, Apr 2026 (UNVERIFIED)
+  TGNA 2026-03-19             delist                                Series ends early; cause UNVERIFIED
+Loading GICS hierarchies ...
+Loading 121 monthly Wikipedia snapshots (cached after first run) ...
+
+49 snapshot rows with an unrecognised sub-industry name:
+sub_industry_name                            sector_name
+Health Care Distributors & Services          Health Care    21
+Data Processing Services                     Industrials     8
+Industrial Materials                         Industrials     8
+Technology, Hardware, Software and Supplies  Industrials     6
+Health Care Distribution & Services          Health Care     3
+Wood                                         Materials       1
+Lumber & Wood Production                     Materials       1
+TBD                                          Materials       1
+
+Classified 60,927/61,022 member-months (99.84%)
+Same-month snapshot: 99.8% of member-months
+30 tickers unresolved → data/gics_unresolved.csv
+85 price tickers changed industry group during the window (point-in-time matters)

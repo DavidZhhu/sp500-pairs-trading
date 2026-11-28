@@ -1,0 +1,11 @@
+metric,value
+sharpe_oos,0.1771
+sharpe_dev,0.2833
+sharpe_holdout,-0.0957
+psr,0.6941
+dsr_81,0.1123
+cagr,0.0041
+ann_vol,0.0249
+max_dd,-0.0473
+years,8.0595
+best_hindsight,0.4401

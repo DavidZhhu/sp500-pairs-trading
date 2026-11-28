@@ -1,0 +1,15 @@
+# environment
+venv/
+__pycache__/
+*.pyc
+.DS_Store
+.ipynb_checkpoints/
+
+# secrets
+.tiingo_key
+.env
+
+# downloaded / generated data (rebuild with src/data_pipeline.py; vendor data not redistributable)
+data/
+results/*.parquet
+results/plots/viz/.cache/

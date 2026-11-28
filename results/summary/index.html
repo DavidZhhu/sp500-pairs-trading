@@ -1,0 +1,761 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="dashboard">
+<style>
+  /* Layout: one reading column of sections; KPI tiles and paired charts wrap to one column when narrow. */
+  .pt { display: flex; flex-direction: column; gap: var(--cds-gap-xl); font-family: var(--font-anthropic-sans); color: var(--color-fg); }
+  .pt-head { display: flex; flex-direction: column; gap: var(--cds-gap-sm); }
+  .pt-eyebrow { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); letter-spacing: .04em; text-transform: uppercase; margin: 0; }
+  .pt-title { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0; text-wrap: balance; }
+  .pt-lede { font-size: var(--cds-font-size-body); line-height: 1.55; margin: 0; max-width: 68ch; }
+  .pt-lede b { font-weight: var(--cds-font-weight-medium); }
+  .pt-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: var(--cds-gap-md); }
+  .pt-tile { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); display: flex; flex-direction: column; gap: var(--cds-gap-xs); min-width: 0; }
+  .pt-tile-label { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: 0; }
+  .pt-big { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); line-height: 1.1; }
+  .pt-tile-note { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: 0; line-height: 1.45; }
+  .pt-chip { display: inline-flex; align-items: center; gap: 6px; font-size: var(--cds-font-size-caption); font-weight: var(--cds-font-weight-medium); padding: 2px 8px; border-radius: 999px; border: 1px solid var(--color-border-line); width: fit-content; }
+  .pt-chip::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+  .pt-bad { color: var(--color-bad); }
+  .pt-ok { color: var(--color-ok); }
+  .pt-warn { color: var(--color-warn); }
+  .pt-sec { display: flex; flex-direction: column; gap: var(--cds-gap-md); }
+  .pt-sec > h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0; }
+  .pt-sec-intro { margin: 0; max-width: 72ch; line-height: 1.55; color: var(--color-fg); }
+  .pt-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: var(--cds-gap-md); }
+  .pt-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); display: flex; flex-direction: column; gap: var(--cds-gap-sm); min-width: 0; }
+  .pt-card h3 { font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); margin: 0; }
+  .pt-cap { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: 0; line-height: 1.45; }
+  .pt-chart { position: relative; width: 100%; min-height: 240px; }
+  .pt-chart.pt-tall { min-height: 300px; }
+  .pt-chart svg { display: block; overflow: visible; }
+  .pt-chart text { fill: var(--cds-text-secondary); font-size: var(--cds-font-size-caption); font-family: var(--font-anthropic-sans); }
+  .pt-chart .pt-strong { fill: var(--color-fg); font-weight: var(--cds-font-weight-medium); }
+  .pt-chart .domain { stroke: var(--cds-chart-axis); }
+  .pt-chart .tick line { stroke: var(--cds-chart-grid); }
+  .pt-fail { color: var(--color-bad); font-size: var(--cds-font-size-caption); margin: 0; }
+  .pt-tip { position: absolute; pointer-events: none; z-index: 2; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: var(--cds-radius); padding: 8px 10px; font-size: var(--cds-font-size-caption); line-height: 1.45; color: var(--color-fg); max-width: 260px; }
+  .pt-tip .pt-tip-h { color: var(--cds-text-secondary); margin-bottom: 2px; }
+  .pt-tip .pt-tip-row { display: flex; align-items: center; gap: 6px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .pt-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; list-style: none; margin: 0; padding: 0; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+  .pt-legend li { display: inline-flex; align-items: center; gap: 6px; }
+  .pt-sw { display: inline-block; width: 10px; height: 10px; border-radius: 3px; }
+  .pt-sw-line { display: inline-block; width: 14px; height: 2px; border-radius: 1px; }
+  .pt-sw-band { display: inline-block; width: 12px; height: 10px; border-radius: 2px; background: var(--cds-chart-muted); opacity: .35; }
+  .pt-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--cds-gap-md); }
+  .pt-stat { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .pt-stat-v { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); }
+  .pt-stat-l { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); line-height: 1.4; }
+  .pt-tablewrap { overflow-x: auto; }
+  .pt-table { width: 100%; border-collapse: collapse; font-size: var(--cds-font-size-caption); }
+  .pt-table th { text-align: left; font-weight: var(--cds-font-weight-medium); color: var(--color-fg-muted); padding: 6px 10px 6px 0; border-bottom: 1px solid var(--color-border-line); white-space: nowrap; }
+  .pt-table td { padding: 7px 10px 7px 0; border-bottom: 1px solid var(--color-border-line); vertical-align: top; }
+  .pt-table .pt-num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .pt-table th.pt-num { text-align: right; }
+  .pt-table tr.pt-hl td { font-weight: var(--cds-font-weight-medium); }
+  .pt-foot { border-top: 1px solid var(--color-border-line); padding-top: var(--cds-pad-md); }
+  .pt-foot summary { cursor: pointer; font-weight: var(--cds-font-weight-medium); }
+  .pt-foot dl { display: grid; grid-template-columns: minmax(120px, max-content) 1fr; gap: 8px 16px; margin: var(--cds-gap-md) 0 0; font-size: var(--cds-font-size-caption); line-height: 1.5; }
+  .pt-foot dt { font-weight: var(--cds-font-weight-medium); }
+  .pt-foot dd { margin: 0; color: var(--color-fg-muted); }
+  @media (max-width: 520px) { .pt-foot dl { grid-template-columns: 1fr; } }
+</style>
+
+<div class="pt">
+  <header class="pt-head" id="overview">
+    <p class="pt-eyebrow">Point-in-time S&amp;P 500 · Aug 2016 – Aug 2026 · Phases 0–3</p>
+    <h1 class="pt-title">S&amp;P 500 pairs trading backtest</h1>
+    <p class="pt-lede" id="verdict">
+      <span class="pt-v-miss">Traded strictly out of sample, the walk-forward strategy earned a Sharpe ratio of <b data-draw="kpi" data-source="headline" data-field="value" data-where="metric=sharpe_oos" data-fmt="f2">—</b> over <span data-draw="kpi" data-source="headline" data-field="value" data-where="metric=years" data-fmt="f1">—</span> years, short of the <b data-draw="target">—</b> target. It scored <span data-draw="kpi" data-source="headline" data-field="value" data-where="metric=sharpe_dev" data-fmt="f2">—</span> on the 2018–23 development period and <span data-draw="kpi" data-source="headline" data-field="value" data-where="metric=sharpe_holdout" data-fmt="f2">—</span> on the untouched 2023–26 holdout.</span>
+      <span class="pt-v-hit">Traded strictly out of sample, the walk-forward strategy earned a Sharpe ratio of <b data-draw="kpi" data-source="headline" data-field="value" data-where="metric=sharpe_oos" data-fmt="f2">—</b> over <span data-draw="kpi" data-source="headline" data-field="value" data-where="metric=years" data-fmt="f1">—</span> years, above the <b data-draw="target">—</b> target.</span>
+      <span data-draw="verdict"></span>
+    </p>
+  </header>
+
+  <section class="pt-tiles" id="headline-figures" aria-label="Headline figures">
+    <div class="pt-tile" id="tile-oos">
+      <p class="pt-tile-label">Out-of-sample Sharpe, Aug 2018 – Aug 2026</p>
+      <span class="pt-big dash-skeleton" data-draw="kpi" data-source="headline" data-field="value" data-where="metric=sharpe_oos" data-fmt="f2">—</span>
+      <span class="pt-chip" data-draw="target-chip"></span>
+      <p class="pt-tile-note">Phase 3 book: parameters re-chosen before each quarter from earlier quarters only.</p>
+    </div>
+    <div class="pt-tile" id="tile-dev">
+      <p class="pt-tile-label">Development period, Aug 2018 – Oct 2023</p>
+      <span class="pt-big dash-skeleton" data-draw="kpi" data-source="headline" data-field="value" data-where="metric=sharpe_dev" data-fmt="f2">—</span>
+      <p class="pt-tile-note">The period every design choice was compared on.</p>
+    </div>
+    <div class="pt-tile" id="tile-holdout">
+      <p class="pt-tile-label">Holdout, Nov 2023 – Aug 2026</p>
+      <span class="pt-big dash-skeleton" data-draw="kpi" data-source="headline" data-field="value" data-where="metric=sharpe_holdout" data-fmt="f2">—</span>
+      <p class="pt-tile-note">Run once, after the design was frozen.</p>
+    </div>
+    <div class="pt-tile" id="tile-luck">
+      <p class="pt-tile-label">Chance the edge beats luck</p>
+      <span class="pt-big dash-skeleton" data-draw="kpi" data-source="headline" data-field="value" data-where="metric=dsr_81" data-fmt="p0">—</span>
+      <p class="pt-tile-note">Deflated Sharpe ratio over the 81 grid trials. Chance the true Sharpe is above zero: <span data-draw="kpi" data-source="headline" data-field="value" data-where="metric=psr" data-fmt="p0">—</span>.</p>
+    </div>
+    <div class="pt-tile" id="tile-risk">
+      <p class="pt-tile-label">Return and risk, unlevered</p>
+      <span class="pt-big dash-skeleton" data-draw="kpi" data-source="headline" data-field="value" data-where="metric=cagr" data-fmt="p1">—</span>
+      <p class="pt-tile-note">A year, at <span data-draw="kpi" data-source="headline" data-field="value" data-where="metric=ann_vol" data-fmt="p1">—</span> volatility. Worst drawdown <span data-draw="kpi" data-source="headline" data-field="value" data-where="metric=max_dd" data-fmt="p1">—</span>. About 40% of capital is invested on an average day.</p>
+    </div>
+    <div class="pt-tile" id="tile-hindsight">
+      <p class="pt-tile-label">Best grid setting, picked with hindsight</p>
+      <span class="pt-big dash-skeleton" data-draw="kpi" data-source="headline" data-field="value" data-where="metric=best_hindsight" data-fmt="f2">—</span>
+      <p class="pt-tile-note">Not achievable: it is chosen after seeing all eight years.</p>
+    </div>
+  </section>
+
+  <section class="pt-sec" id="performance">
+    <h2>Performance</h2>
+    <div class="pt-card" id="equity-card">
+      <h3>Cumulative return of each rule set</h3>
+      <ul class="pt-legend" aria-label="Legend">
+        <li><i class="pt-sw-line" data-sw="0"></i>Phase 3 walk-forward</li>
+        <li><i class="pt-sw-line" data-sw="1"></i>Phase 2.5 fixed rules</li>
+        <li><i class="pt-sw-line" data-sw="2"></i>Phase 2 + costs</li>
+        <li><i class="pt-sw-line" data-sw="3"></i>Phase 2 raw (no costs)</li>
+        <li><i class="pt-sw-band"></i>Holdout</li>
+      </ul>
+      <div class="pt-chart pt-tall dash-skeleton" data-draw="equity" data-source="equity" data-label="Cumulative return of four rule sets, August 2018 to August 2026, with the holdout period shaded"></div>
+      <p class="pt-cap">Weekly, in percent of capital. All four books trade the same 40 pairs a quarter; they differ only in their trading rules and costs.</p>
+    </div>
+    <div class="pt-pair">
+      <div class="pt-card" id="blocks-card">
+        <h3>Return in each three-month trading block</h3>
+        <div class="pt-chart dash-skeleton" data-draw="blocks" data-source="blocks" data-label="Return of the Phase 3 book in each of 33 three-month blocks"></div>
+        <p class="pt-cap">Phase 3 book. Shaded blocks are the holdout. The two blocks from November 2025 to May 2026 returned <span data-draw="kpi" data-source="blocks" data-field="return" data-where="block=29" data-fmt="p1">—</span> and <span data-draw="kpi" data-source="blocks" data-field="return" data-where="block=30" data-fmt="p1">—</span>, when AI-driven moves split stocks inside the same industry.</p>
+      </div>
+      <div class="pt-card" id="yearly-card">
+        <h3>Sharpe ratio by calendar year</h3>
+        <ul class="pt-legend" aria-label="Legend">
+          <li><i class="pt-sw" data-sw="0"></i>Phase 3 book</li>
+          <li><i class="pt-sw-line pt-ref"></i>Target <span data-draw="target">—</span></li>
+        </ul>
+        <div class="pt-chart dash-skeleton" data-draw="yearly" data-source="yearly" data-label="Sharpe ratio of the Phase 3 book in each calendar year against the target"></div>
+        <p class="pt-cap">Phase 3 book. 2018 starts in August and 2026 ends in August. 2025 returned <span data-draw="kpi" data-source="yearly" data-field="return" data-where="year=2025" data-fmt="p1">—</span>; 2026 returned <span data-draw="kpi" data-source="yearly" data-field="return" data-where="year=2026" data-fmt="p1">—</span>.</p>
+      </div>
+    </div>
+    <div class="pt-card" id="books-card">
+      <h3>Every book, with what is and isn't out of sample</h3>
+      <div class="pt-tablewrap">
+        <table class="pt-table" data-source="books" data-row-key="book">
+          <thead><tr>
+            <th data-field="book">Book</th>
+            <th class="pt-num" data-field="sharpe">Sharpe</th>
+            <th class="pt-num" data-field="sharpe_dev">Dev 2018–23</th>
+            <th class="pt-num" data-field="sharpe_holdout">Holdout 2023–26</th>
+            <th class="pt-num" data-field="cagr">Return a year</th>
+            <th class="pt-num" data-field="max_dd">Worst drawdown</th>
+            <th data-field="out_of_sample">Out of sample?</th>
+          </tr></thead>
+          <tbody data-draw="t-books"></tbody>
+        </table>
+      </div>
+      <p class="pt-cap">Sharpe ratios are annualised from daily returns, with days in cash counted.</p>
+    </div>
+  </section>
+
+  <section class="pt-sec" id="phase0">
+    <h2>Phase 0 · Data</h2>
+    <p class="pt-sec-intro">The universe is the S&amp;P 500 as it stood each day, including companies that were later acquired, delisted or went bankrupt, so the test is not limited to today's survivors.</p>
+    <div class="pt-card" id="phase0-stats">
+      <div class="pt-stats">
+        <div class="pt-stat"><span class="pt-stat-v" data-draw="kpi" data-source="phase0" data-field="value" data-where="metric=tickers_ever_in_index" data-fmt="c0">—</span><span class="pt-stat-l">companies in the index at some point</span></div>
+        <div class="pt-stat"><span class="pt-stat-v" data-draw="kpi" data-source="phase0" data-field="value" data-where="metric=member_months_priced_pct" data-fmt="p1">—</span><span class="pt-stat-l">of member-months with a price (Yahoo plus Tiingo for delisted names)</span></div>
+        <div class="pt-stat"><span class="pt-stat-v" data-draw="kpi" data-source="phase0" data-field="value" data-where="metric=delistings_liquidated" data-fmt="c0">—</span><span class="pt-stat-l">delistings: open pairs closed at the last traded price</span></div>
+        <div class="pt-stat"><span class="pt-stat-v" data-draw="kpi" data-source="phase0" data-field="value" data-where="metric=spinoffs_break_pair" data-fmt="c0">—</span><span class="pt-stat-l">spinoffs: pair closed, hedge ratio re-estimated afterwards</span></div>
+        <div class="pt-stat"><span class="pt-stat-v" data-draw="kpi" data-source="phase0" data-field="value" data-where="metric=splits_checked" data-fmt="c0">—</span><span class="pt-stat-l">vendor split records checked against the price series</span></div>
+        <div class="pt-stat"><span class="pt-stat-v" data-draw="kpi" data-source="phase0" data-field="value" data-where="metric=gics_classified_pct" data-fmt="p1">—</span><span class="pt-stat-l">of member-months with a point-in-time GICS industry group (<span data-draw="kpi" data-source="phase0" data-field="value" data-where="metric=industry_groups" data-fmt="c0">—</span> groups)</span></div>
+      </div>
+    </div>
+    <div class="pt-card" id="universe-card">
+      <h3>Index members each month, and how many have prices</h3>
+      <ul class="pt-legend" aria-label="Legend">
+        <li><i class="pt-sw-line" data-sw="0"></i>Members that month</li>
+        <li><i class="pt-sw-line" data-sw="1"></i>Members with price data</li>
+      </ul>
+      <div class="pt-chart dash-skeleton" data-draw="universe" data-source="universe" data-label="S&amp;P 500 members per month and members with price data"></div>
+      <p class="pt-cap">The gap is widest in 2016–18: companies such as SunTrust, Anadarko, Monsanto and the pre-2019 Fox that no free source still carries.</p>
+    </div>
+  </section>
+
+  <section class="pt-sec" id="phase1">
+    <h2>Phase 1 · Pair selection</h2>
+    <p class="pt-sec-intro">Each quarter, every pair of stocks in the same GICS industry group is tested for cointegration (Engle–Granger) over the previous two years. The 40 pairs with the lowest p-values are traded, each stock in at most one pair.</p>
+    <div class="pt-pair">
+      <div class="pt-card" id="selection-card">
+        <h3>Pairs passing p &lt; 0.05, against chance</h3>
+        <ul class="pt-legend" aria-label="Legend">
+          <li><i class="pt-sw" data-sw="0"></i>Pairs with p &lt; 0.05</li>
+          <li><i class="pt-sw-line pt-ref"></i>Expected by chance alone</li>
+        </ul>
+        <div class="pt-chart dash-skeleton" data-draw="selection" data-source="selection" data-label="Pairs passing the cointegration test in each quarterly window compared with the number expected by chance"></div>
+        <p class="pt-cap">Around 6,000 pairs are tested each quarter. Only windows whose formation spans the 2020 crash and rebound find clearly more than chance.</p>
+      </div>
+      <div class="pt-card" id="pvalue-card">
+        <h3>Where the p-values fall, 0 to 0.1</h3>
+        <ul class="pt-legend" aria-label="Legend">
+          <li><i class="pt-sw" data-sw="0"></i>Pair-quarters in each bin</li>
+          <li><i class="pt-sw-line pt-ref"></i>Expected by chance alone</li>
+        </ul>
+        <div class="pt-chart dash-skeleton" data-draw="pvalues" data-source="pvalues" data-label="Histogram of cointegration p-values below 0.1 against the uniform chance level"></div>
+        <p class="pt-cap">Real relationships pile up in the first bins. The traded pairs come from there, but chance still supplies many of them.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="pt-sec" id="phase2">
+    <h2>Phase 2 and 2.5 · Backtest and execution realism</h2>
+    <p class="pt-sec-intro">Signals come from a rolling z-score of the log-price spread. Decisions use the close of day t and earn returns from day t+1. Costs are 8 basis points per round trip plus 50 basis points a year to borrow the short leg.</p>
+    <div class="pt-card" id="phase2-card">
+      <h3>Same pairs, three rule sets</h3>
+      <div class="pt-tablewrap">
+        <table class="pt-table" data-source="phase2" data-row-key="book">
+          <thead><tr>
+            <th data-field="book">Rules</th>
+            <th class="pt-num" data-field="sharpe">Sharpe</th>
+            <th class="pt-num" data-field="sharpe_dev">Dev</th>
+            <th class="pt-num" data-field="sharpe_holdout">Holdout</th>
+            <th class="pt-num" data-field="gross_sharpe">Before costs</th>
+            <th class="pt-num" data-field="trades">Trades</th>
+            <th class="pt-num" data-field="win_rate">Winners</th>
+            <th class="pt-num" data-field="avg_hold_days">Days held</th>
+            <th class="pt-num" data-field="avg_open_pairs">Open pairs</th>
+          </tr></thead>
+          <tbody data-draw="t-phase2"></tbody>
+        </table>
+      </div>
+      <p class="pt-cap">Phase 2 raw: enter at |z| 2, exit at 0, no costs. Phase 2.5 adds an exit band at 0.5, a 5-day cooldown, a stop-loss at |z| 4 and the half-life filter of 2–45 days.</p>
+    </div>
+    <div class="pt-card" id="single-card">
+      <h3>Vectorised single-pair backtests, static hedge ratio</h3>
+      <div class="pt-tablewrap">
+        <table class="pt-table" data-source="single_pairs" data-row-key="pair">
+          <thead><tr>
+            <th data-field="pair">Pair</th>
+            <th class="pt-num" data-field="times_selected">Quarters selected</th>
+            <th class="pt-num" data-field="beta">Hedge ratio</th>
+            <th class="pt-num" data-field="round_trips">Round trips</th>
+            <th class="pt-num" data-field="sharpe">Sharpe</th>
+            <th class="pt-num" data-field="max_dd">Worst drawdown</th>
+          </tr></thead>
+          <tbody data-draw="t-single"></tbody>
+        </table>
+      </div>
+      <p class="pt-cap">One pair over the whole sample with the hedge ratio fixed from its first two years. KO/PEP, the textbook pair, never made the top 40.</p>
+    </div>
+  </section>
+
+  <section class="pt-sec" id="phase3">
+    <h2>Phase 3 · Grid search</h2>
+    <p class="pt-sec-intro">81 settings: entry z 1.5, 2 or 2.5; exit z 0, 0.25 or 0.5; stop-loss z 3.5, 4 or 4.5; lookback 20, 40 or 60 days. The p-value limit and the costs are never tuned.</p>
+    <div class="pt-card" id="grid-card">
+      <h3>Does a setting that did well in 2018–23 keep doing well?</h3>
+      <ul class="pt-legend" aria-label="Legend">
+        <li><i class="pt-sw" data-sw="0"></i>20-day lookback</li>
+        <li><i class="pt-sw" data-sw="1"></i>40-day lookback</li>
+        <li><i class="pt-sw" data-sw="2"></i>60-day lookback</li>
+      </ul>
+      <div class="pt-chart pt-tall dash-skeleton" data-draw="grid" data-source="grid" data-label="Development-period Sharpe against holdout Sharpe for the 81 grid settings, coloured by lookback"></div>
+      <p class="pt-cap">Each dot is one setting. The ranking carries over (40-day lookbacks lead in both periods), but almost every setting does worse in the holdout. The ringed dot is the development-period winner.</p>
+    </div>
+  </section>
+
+  <section class="pt-sec" id="validation">
+    <h2>Validation checklist</h2>
+    <div class="pt-card" id="checks-card">
+      <div class="pt-tablewrap">
+        <table class="pt-table" data-source="checks" data-row-key="check">
+          <thead><tr>
+            <th data-field="check">Check</th>
+            <th data-field="result">Result</th>
+            <th data-field="status">Verdict</th>
+          </tr></thead>
+          <tbody data-draw="t-checks"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="pt-sec" id="tried">
+    <h2>Designs compared before the holdout</h2>
+    <p class="pt-sec-intro">Each design was scored on the development period by the median Sharpe across all 81 grid settings, so a lucky setting couldn't carry it.</p>
+    <div class="pt-card" id="variants-card">
+      <div class="pt-tablewrap">
+        <table class="pt-table" data-source="variants" data-row-key="variant">
+          <thead><tr>
+            <th data-field="variant">Design</th>
+            <th class="pt-num" data-field="grid_median_sharpe_dev">Median over grid</th>
+            <th class="pt-num" data-field="phase25_sharpe_dev">Phase 2.5 rules</th>
+            <th data-field="kept">Kept</th>
+            <th data-field="why">Why</th>
+          </tr></thead>
+          <tbody data-draw="t-variants"></tbody>
+        </table>
+      </div>
+      <p class="pt-cap">After the holdout failed, two more fixes were tried and rejected: a stop-loss frozen at entry and an average over all 81 settings. Neither helped.</p>
+    </div>
+  </section>
+
+  <details class="pt-foot" id="definitions">
+    <summary>Definitions and method</summary>
+    <dl>
+      <dt>Sharpe ratio</dt><dd>Mean daily return divided by its standard deviation, times the square root of 252. Days with no open pairs count as zero.</dd>
+      <dt>Out of sample</dt><dd>Every trading quarter uses pairs and hedge ratios estimated on the two years before it, and parameters chosen from earlier quarters only.</dd>
+      <dt>Development and holdout</dt><dd>All design choices were compared on Aug 2018 – Oct 2023. Nov 2023 – Aug 2026 was run once, after the design was written down.</dd>
+      <dt>Deflated Sharpe ratio</dt><dd>The probability that the Sharpe ratio beats the best result 81 tries would produce by luck alone, allowing for skew and fat tails (Bailey and López de Prado).</dd>
+      <dt>Costs</dt><dd>8 bps per round trip on gross notional plus 50 bps a year on the short leg, fixed and never tuned.</dd>
+      <dt>Capital</dt><dd>Each of the 40 pairs gets 1/40 of capital, so returns are small and unlevered. Leverage scales return and risk together and leaves the Sharpe ratio unchanged.</dd>
+    </dl>
+  </details>
+</div>
+
+<script>
+(function () {
+  const TARGET = 0.35;                                   // the Sharpe ratio the person asked for
+  const HOLDOUT = new Date(Date.UTC(2023, 10, 2));       // first day of the holdout (protocol)
+  const BOOKS = ['Phase 3 walk-forward', 'Phase 2.5 fixed rules', 'Phase 2 + costs', 'Phase 2 raw (no costs)'];
+  const F = { f2: d3.format('.2f'), f1: d3.format('.1f'), p1: d3.format('.1%'), p0: d3.format('.0%'), c0: d3.format(',.0f') };
+  const parseDay = d3.utcParse('%Y-%m-%d');
+  const monYear = d3.utcFormat('%b %Y');
+  const dayFmt = d3.utcFormat('%-d %b %Y');
+  const col = (i) => dash.colors[i % dash.colors.length];
+  const reduce = !window.matchMedia || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function get(id) { return dash.data(id); }
+
+  function idle(el, st, keepDash) {
+    el.replaceChildren();
+    if (st === 'error') {
+      el.classList.remove('dash-skeleton');
+      const p = document.createElement('p');
+      p.className = 'pt-fail';
+      p.textContent = 'This part could not load its data.';
+      el.append(p);
+    } else if (st === 'loading') {
+      el.classList.add('dash-skeleton');
+      if (keepDash) el.textContent = '—';
+    } else {
+      el.classList.remove('dash-skeleton');
+      if (keepDash) el.textContent = '—';
+    }
+  }
+
+  // Legend swatches take the series colours.
+  dash.onData(() => {
+    document.querySelectorAll('[data-sw]').forEach((s) => { s.style.background = col(+s.dataset.sw); });
+    document.querySelectorAll('.pt-ref').forEach((s) => { s.style.background = 'var(--cds-chart-reference)'; });
+  });
+
+  // ---------------------------------------------------------------- figures in text
+  function cell(id, where, field) {
+    const d = get(id);
+    if (d.status !== 'ok') return { st: d.status };
+    const [k, v] = where.split('=');
+    const r = d.data.find((x) => String(x[k]) === decodeURIComponent(v));
+    return { st: 'ok', v: r ? +r[field] : NaN };
+  }
+
+  dash.draw('kpi', (el) => {
+    const c = cell(el.dataset.source, el.dataset.where, el.dataset.field);
+    if (c.st !== 'ok' || !isFinite(c.v)) { idle(el, c.st, true); return; }
+    el.classList.remove('dash-skeleton');
+    el.textContent = F[el.dataset.fmt || 'f2'](c.v);
+  });
+
+  dash.draw('target', (el) => { el.textContent = F.f2(TARGET); });
+
+  dash.draw('verdict', () => {
+    const c = cell('headline', 'metric=sharpe_oos', 'value');
+    const met = c.st === 'ok' && c.v >= TARGET;
+    document.querySelectorAll('.pt-v-miss').forEach((s) => { s.hidden = c.st === 'ok' && met; });
+    document.querySelectorAll('.pt-v-hit').forEach((s) => { s.hidden = !(c.st === 'ok' && met); });
+  });
+
+  dash.draw('target-chip', (el) => {
+    const c = cell('headline', 'metric=sharpe_oos', 'value');
+    if (c.st !== 'ok') { el.textContent = ''; el.className = 'pt-chip'; return; }
+    const met = c.v >= TARGET;
+    el.className = 'pt-chip ' + (met ? 'pt-ok' : 'pt-bad');
+    el.textContent = (met ? 'Meets ' : 'Below ') + 'the ' + F.f2(TARGET) + ' target';
+  });
+
+  // ---------------------------------------------------------------- chart scaffolding
+  function frame(el, height) {
+    el.replaceChildren();
+    el.classList.remove('dash-skeleton');
+    const w = Math.max(260, el.clientWidth);
+    const svg = d3.select(el).append('svg').attr('width', w).attr('height', height)
+      .attr('role', 'img').attr('aria-label', el.dataset.label || '');
+    const tip = d3.select(el).append('div').attr('class', 'pt-tip').attr('hidden', '');
+    return { svg, tip, w, h: height };
+  }
+
+  // Left margin from the widest y tick label, as drawn.
+  function yAxis(svg, y, fmt, ticks, top) {
+    const g = svg.append('g').attr('transform', `translate(0,${top})`)
+      .call(d3.axisLeft(y).ticks(ticks).tickFormat(fmt).tickSize(0).tickPadding(6));
+    g.select('.domain').remove();
+    let wmax = 0;
+    g.selectAll('text').each(function () { wmax = Math.max(wmax, this.getComputedTextLength()); });
+    const left = Math.ceil(wmax) + 10;
+    g.attr('transform', `translate(${left},${top})`);
+    return { g, left };
+  }
+
+  function grid(g, y, iw, ticks) {
+    g.append('g').selectAll('line').data(y.ticks(ticks)).join('line')
+      .attr('x1', 0).attr('x2', iw).attr('y1', (d) => y(d)).attr('y2', (d) => y(d))
+      .style('stroke', 'var(--cds-chart-grid)').style('stroke-width', 1);
+  }
+
+  function zeroLine(g, y, iw) {
+    const [a, b] = y.domain();
+    if (a < 0 && b > 0) {
+      g.append('line').attr('x1', 0).attr('x2', iw).attr('y1', y(0)).attr('y2', y(0))
+        .style('stroke', 'var(--cds-chart-axis)').style('stroke-width', 1);
+    }
+  }
+
+  function showTip(fr, html, x, y) {
+    const t = fr.tip.node();
+    t.replaceChildren(...html);
+    t.hidden = false;
+    const tw = t.offsetWidth, th = t.offsetHeight;
+    let left = x + 14, top = y - th - 10;
+    if (left + tw > fr.w) left = Math.max(0, x - tw - 14);
+    if (top < 0) top = Math.min(fr.h - th, y + 14);
+    t.style.left = left + 'px';
+    t.style.top = top + 'px';
+  }
+  function hideTip(fr) { fr.tip.node().hidden = true; }
+
+  function tipHead(text) { const d = document.createElement('div'); d.className = 'pt-tip-h'; d.textContent = text; return d; }
+  function tipRow(color, label, value, isLine) {
+    const r = document.createElement('div'); r.className = 'pt-tip-row';
+    if (color) { const s = document.createElement('i'); s.className = isLine ? 'pt-sw-line' : 'pt-sw'; s.style.background = color; r.append(s); }
+    const t = document.createElement('span'); t.textContent = label + (value !== undefined ? ': ' : ''); r.append(t);
+    if (value !== undefined) { const b = document.createElement('b'); b.textContent = value; r.append(b); }
+    return r;
+  }
+
+  // Bar with a 4px rounded data end and a square base.
+  function barPath(x, w, y0, y1) {
+    const r = Math.min(4, w / 2, Math.abs(y1 - y0));
+    if (y1 <= y0) {   // upward bar, data end on top
+      return `M${x},${y0}V${y1 + r}Q${x},${y1} ${x + r},${y1}H${x + w - r}Q${x + w},${y1} ${x + w},${y1 + r}V${y0}Z`;
+    }
+    return `M${x},${y0}V${y1 - r}Q${x},${y1} ${x + r},${y1}H${x + w - r}Q${x + w},${y1} ${x + w},${y1 - r}V${y0}Z`;
+  }
+
+  function animateIn(sel) {
+    if (reduce) return;
+    sel.style('opacity', 0).transition().duration(450).style('opacity', 1);
+  }
+
+  // ---------------------------------------------------------------- equity curves
+  let equityDrawn = false;
+  dash.draw('equity', (el) => {
+    const d = get('equity');
+    if (d.status !== 'ok') { idle(el, d.status); return; }
+    const by = d3.group(d.data, (r) => r.book);
+    const series = BOOKS.map((b, i) => ({ b, i, pts: (by.get(b) || []).map((r) => ({ d: parseDay(r.date), v: +r.cum_return })) }));
+    const all = series.flatMap((s) => s.pts);
+    if (!all.length) { idle(el, 'ok'); return; }
+    const fr = frame(el, 300);
+    const m = { t: 14, r: 56, b: 26 };
+    const ih = fr.h - m.t - m.b;
+    const y = d3.scaleLinear().domain(d3.extent(all, (p) => p.v)).nice().range([ih, 0]);
+    const ax = yAxis(fr.svg, y, d3.format('.0%'), 5, m.t);
+    const iw = fr.w - ax.left - m.r;
+    const x = d3.scaleUtc().domain(d3.extent(all, (p) => p.d)).range([0, iw]);
+    const g = fr.svg.append('g').attr('transform', `translate(${ax.left},${m.t})`);
+    g.append('rect').attr('x', x(HOLDOUT)).attr('y', 0).attr('width', Math.max(0, iw - x(HOLDOUT))).attr('height', ih)
+      .style('fill', 'var(--cds-chart-muted)').style('fill-opacity', 0.14);
+    g.append('text').attr('x', x(HOLDOUT) + 6).attr('y', 12).text('Holdout');
+    grid(g, y, iw, 5);
+    zeroLine(g, y, iw);
+    g.append('g').attr('transform', `translate(0,${ih})`)
+      .call(d3.axisBottom(x).ticks(Math.max(3, Math.floor(iw / 90))).tickSizeOuter(0))
+      .call((a) => a.select('.domain').style('stroke', 'var(--cds-chart-axis)'));
+    const line = d3.line().x((p) => x(p.d)).y((p) => y(p.v));
+    const paths = g.append('g').selectAll('path').data(series.slice().reverse()).join('path')
+      .attr('d', (s) => line(s.pts)).style('fill', 'none').style('stroke', (s) => col(s.i))
+      .style('stroke-width', 2).style('stroke-linejoin', 'round').style('stroke-linecap', 'round');
+    if (!equityDrawn) { animateIn(paths); equityDrawn = true; }
+    const p0 = series[0].pts[series[0].pts.length - 1];
+    if (p0) {
+      g.append('circle').attr('cx', x(p0.d)).attr('cy', y(p0.v)).attr('r', 4).style('fill', col(0))
+        .style('stroke', 'var(--color-panel)').style('stroke-width', 2);
+      g.append('text').attr('class', 'pt-strong').attr('x', x(p0.d) + 8).attr('y', y(p0.v) + 4).text(d3.format('+.1%')(p0.v));
+    }
+    const cross = g.append('line').attr('y1', 0).attr('y2', ih).style('stroke', 'var(--cds-chart-reference)').style('stroke-width', 1).attr('hidden', '');
+    const dots = g.append('g').selectAll('circle').data(series).join('circle').attr('r', 4)
+      .style('fill', (s) => col(s.i)).style('stroke', 'var(--color-panel)').style('stroke-width', 2).attr('hidden', '');
+    const bis = d3.bisector((p) => p.d).center;
+    g.append('rect').attr('width', iw).attr('height', ih).style('fill', 'transparent')
+      .on('pointermove', (ev) => {
+        const [mx, my] = d3.pointer(ev);
+        const dt = x.invert(mx);
+        const k = bis(series[0].pts, dt);
+        const pd = series[0].pts[k];
+        if (!pd) return;
+        cross.attr('x1', x(pd.d)).attr('x2', x(pd.d)).attr('hidden', null);
+        dots.attr('hidden', null).attr('cx', x(pd.d)).attr('cy', (s) => { const q = s.pts[bis(s.pts, pd.d)]; return q ? y(q.v) : -99; });
+        showTip(fr, [tipHead('Week to ' + dayFmt(pd.d)), ...series.map((s) => {
+          const q = s.pts[bis(s.pts, pd.d)];
+          return tipRow(col(s.i), s.b, q ? d3.format('+.1%')(q.v) : '—', true);
+        })], mx + ax.left, my + m.t);
+      })
+      .on('pointerleave', () => { cross.attr('hidden', ''); dots.attr('hidden', ''); hideTip(fr); });
+  });
+
+  // ---------------------------------------------------------------- bars: blocks, years, p-values, selection
+  function bars(el, cfg) {
+    const fr = frame(el, cfg.height || 260);
+    const m = { t: 16, r: cfg.mr || 12, b: 26 };
+    const ih = fr.h - m.t - m.b;
+    const vals = cfg.rows.map(cfg.value).concat(cfg.extra || []);
+    const y = d3.scaleLinear().domain([Math.min(0, d3.min(vals)), Math.max(0, d3.max(vals))]).nice().range([ih, 0]);
+    const ax = yAxis(fr.svg, y, cfg.yfmt, 5, m.t);
+    const iw = fr.w - ax.left - m.r;
+    const x = d3.scaleBand().domain(cfg.rows.map(cfg.key)).range([0, iw]).paddingInner(0.2).paddingOuter(0.1);
+    const bw = Math.min(24, x.bandwidth());
+    const g = fr.svg.append('g').attr('transform', `translate(${ax.left},${m.t})`);
+    if (cfg.band) cfg.band(g, x, ih, iw);
+    grid(g, y, iw, 5);
+    const xa = g.append('g').attr('transform', `translate(0,${ih})`)
+      .call(d3.axisBottom(x).tickValues(cfg.ticks ? cfg.ticks(x.domain(), iw) : x.domain()).tickFormat(cfg.xfmt || ((v) => v)).tickSize(0).tickPadding(8));
+    xa.select('.domain').style('stroke', 'var(--cds-chart-axis)');
+    const off = (x.bandwidth() - bw) / 2;
+    const marks = g.append('g').selectAll('path').data(cfg.rows).join('path')
+      .attr('d', (r) => barPath(x(cfg.key(r)) + off, bw, y(0), y(cfg.value(r))))
+      .style('fill', cfg.fill || col(0));
+    zeroLine(g, y, iw);
+    if (cfg.after) cfg.after(g, x, y, iw, ih, bw, off);
+    g.append('g').selectAll('rect').data(cfg.rows).join('rect')
+      .attr('x', (r) => x(cfg.key(r))).attr('width', x.step()).attr('y', 0).attr('height', ih).style('fill', 'transparent')
+      .on('pointermove', (ev, r) => {
+        const [mx, my] = d3.pointer(ev, fr.svg.node());
+        marks.style('opacity', (q) => (q === r ? 1 : 0.55));
+        showTip(fr, cfg.tip(r), mx, my);
+      })
+      .on('pointerleave', () => { marks.style('opacity', 1); hideTip(fr); });
+    return { g, x, y };
+  }
+
+  dash.draw('blocks', (el) => {
+    const d = get('blocks');
+    if (d.status !== 'ok') { idle(el, d.status); return; }
+    const rows = d.data.map((r) => ({ ...r, ret: +r.return, s: parseDay(r.start), e: parseDay(r.end) }));
+    let lastYear = null;
+    bars(el, {
+      rows, key: (r) => r.block, value: (r) => r.ret, yfmt: d3.format('.1%'),
+      ticks: (dom) => dom.filter((b) => { const r = rows.find((q) => q.block === b); const yv = r.s.getUTCFullYear(); const keep = yv !== lastYear && yv % 2 === 0; if (yv !== lastYear) lastYear = yv; return keep; }),
+      xfmt: (b) => String(rows.find((q) => q.block === b).s.getUTCFullYear()),
+      band: (g, x, ih, iw) => {
+        const first = rows.find((r) => r.period === 'holdout');
+        if (!first) return;
+        const x0 = x(first.block) - x.step() * x.paddingInner() / 2;
+        g.append('rect').attr('x', x0).attr('y', 0).attr('width', iw - x0).attr('height', ih)
+          .style('fill', 'var(--cds-chart-muted)').style('fill-opacity', 0.14);
+        g.append('text').attr('x', x0 + 6).attr('y', -4).text('Holdout');
+      },
+      tip: (r) => [tipHead(dayFmt(r.s) + ' – ' + dayFmt(r.e)), tipRow(null, 'Return', d3.format('+.2%')(r.ret)),
+        tipRow(null, 'Settings', r.params), tipRow(null, 'Period', r.period)],
+    });
+  });
+
+  dash.draw('yearly', (el) => {
+    const d = get('yearly');
+    if (d.status !== 'ok') { idle(el, d.status); return; }
+    const rows = d.data.map((r) => ({ year: r.year, s: +r.sharpe, ret: +r.return, months: +r.months }));
+    bars(el, {
+      // extra room below the lowest bar keeps its value label clear of the year labels
+      rows, key: (r) => r.year, value: (r) => r.s, yfmt: d3.format('.1f'),
+      extra: [TARGET, 1.25 * d3.min(rows, (r) => r.s), 1.15 * d3.max(rows, (r) => r.s)],
+      ticks: (dom, iw) => (iw / dom.length < 34 ? dom.filter((_, i) => i % 2 === 0) : dom),
+      after: (g, x, y, iw, ih, bw, off) => {
+        g.append('line').attr('x1', 0).attr('x2', iw).attr('y1', y(TARGET)).attr('y2', y(TARGET))
+          .style('stroke', 'var(--cds-chart-reference)').style('stroke-width', 1.5).style('stroke-dasharray', '4 3');
+        const labs = g.append('g').selectAll('text').data(rows).join('text')
+          .attr('x', (r) => x(r.year) + off + bw / 2).attr('text-anchor', 'middle')
+          .attr('y', (r) => (r.s >= 0 ? y(r.s) - 5 : y(r.s) + 13)).text((r) => F.f2(r.s));
+        let fits = true;                       // print values only where each fits its column
+        labs.each(function () { if (this.getComputedTextLength() > x.step() - 6) fits = false; });
+        if (!fits) labs.remove();
+      },
+      tip: (r) => [tipHead(String(r.year) + (r.months < 12 ? ' (' + r.months + ' months)' : '')),
+        tipRow(null, 'Sharpe', F.f2(r.s)), tipRow(null, 'Return', d3.format('+.2%')(r.ret))],
+    });
+  });
+
+  dash.draw('pvalues', (el) => {
+    const d = get('pvalues');
+    if (d.status !== 'ok') { idle(el, d.status); return; }
+    const rows = d.data.map((r) => ({ a: +r.bin_start, b: +r.bin_end, n: +r.pairs, e: +r.expected_by_chance }));
+    bars(el, {
+      rows, key: (r) => r.a, value: (r) => r.n, yfmt: d3.format(',.0f'), extra: rows.map((r) => r.e),
+      ticks: (dom) => dom.filter((_, i) => i % 4 === 0), xfmt: (v) => d3.format('.2f')(v),
+      after: (g, x, y, iw) => {
+        const e = rows[0].e;
+        g.append('line').attr('x1', 0).attr('x2', iw).attr('y1', y(e)).attr('y2', y(e))
+          .style('stroke', 'var(--cds-chart-reference)').style('stroke-width', 1.5).style('stroke-dasharray', '4 3');
+      },
+      tip: (r) => [tipHead('p from ' + d3.format('.3f')(r.a) + ' to ' + d3.format('.3f')(r.b)),
+        tipRow(null, 'Pair-quarters', d3.format(',')(r.n)), tipRow(null, 'Expected by chance', d3.format(',.0f')(r.e))],
+    });
+  });
+
+  dash.draw('selection', (el) => {
+    const d = get('selection');
+    if (d.status !== 'ok') { idle(el, d.status); return; }
+    const rows = d.data.map((r) => ({ w: r.window, s: parseDay(r.trade_start), n: +r.p_below_05, e: +r.expected_by_chance,
+      tested: +r.pairs_tested, p40: +r.p_40th }));
+    let lastYear = null;
+    bars(el, {
+      rows, key: (r) => r.w, value: (r) => r.n, yfmt: d3.format(',.0f'), extra: rows.map((r) => r.e),
+      ticks: (dom) => dom.filter((w) => { const yv = rows.find((q) => q.w === w).s.getUTCFullYear(); const keep = yv !== lastYear && yv % 2 === 0; if (yv !== lastYear) lastYear = yv; return keep; }),
+      xfmt: (w) => String(rows.find((q) => q.w === w).s.getUTCFullYear()),
+      after: (g, x, y) => {
+        const ln = d3.line().x((r) => x(r.w) + x.bandwidth() / 2).y((r) => y(r.e));
+        g.append('path').attr('d', ln(rows)).style('fill', 'none').style('stroke', 'var(--cds-chart-reference)')
+          .style('stroke-width', 1.5).style('stroke-dasharray', '4 3');
+      },
+      tip: (r) => [tipHead('Trading from ' + dayFmt(r.s)), tipRow(null, 'Pairs tested', d3.format(',')(r.tested)),
+        tipRow(null, 'p < 0.05', d3.format(',')(r.n)), tipRow(null, 'Expected by chance', d3.format(',.0f')(r.e)),
+        tipRow(null, 'p-value of the 40th pair', d3.format('.4f')(r.p40))],
+    });
+  });
+
+  // ---------------------------------------------------------------- universe lines
+  dash.draw('universe', (el) => {
+    const d = get('universe');
+    if (d.status !== 'ok') { idle(el, d.status); return; }
+    const rows = d.data.map((r) => ({ d: parseDay(r.month), a: +r.members, b: +r.with_prices }));
+    const fr = frame(el, 240);
+    const m = { t: 12, r: 14, b: 26 };
+    const ih = fr.h - m.t - m.b;
+    const lo = d3.min(rows, (r) => r.b), hi = d3.max(rows, (r) => r.a);
+    const y = d3.scaleLinear().domain([Math.floor((lo - 10) / 10) * 10, Math.ceil((hi + 5) / 10) * 10]).range([ih, 0]);
+    const ax = yAxis(fr.svg, y, d3.format(',.0f'), 4, m.t);
+    const iw = fr.w - ax.left - m.r;
+    const x = d3.scaleUtc().domain(d3.extent(rows, (r) => r.d)).range([0, iw]);
+    const g = fr.svg.append('g').attr('transform', `translate(${ax.left},${m.t})`);
+    grid(g, y, iw, 4);
+    g.append('g').attr('transform', `translate(0,${ih})`).call(d3.axisBottom(x).ticks(Math.max(3, Math.floor(iw / 90))).tickSizeOuter(0))
+      .call((a) => a.select('.domain').style('stroke', 'var(--cds-chart-axis)'));
+    [['a', 0], ['b', 1]].forEach(([k, i]) => {
+      g.append('path').attr('d', d3.line().x((r) => x(r.d)).y((r) => y(r[k]))(rows)).style('fill', 'none')
+        .style('stroke', col(i)).style('stroke-width', 2).style('stroke-linejoin', 'round');
+    });
+    const bis = d3.bisector((r) => r.d).center;
+    const cross = g.append('line').attr('y1', 0).attr('y2', ih).style('stroke', 'var(--cds-chart-reference)').attr('hidden', '');
+    g.append('rect').attr('width', iw).attr('height', ih).style('fill', 'transparent')
+      .on('pointermove', (ev) => {
+        const [mx, my] = d3.pointer(ev);
+        const r = rows[bis(rows, x.invert(mx))];
+        cross.attr('x1', x(r.d)).attr('x2', x(r.d)).attr('hidden', null);
+        showTip(fr, [tipHead(monYear(r.d)), tipRow(col(0), 'Members', d3.format(',')(r.a), true),
+          tipRow(col(1), 'With prices', d3.format(',')(r.b), true), tipRow(null, 'Missing', d3.format(',')(r.a - r.b))], mx + ax.left, my + m.t);
+      })
+      .on('pointerleave', () => { cross.attr('hidden', ''); hideTip(fr); });
+  });
+
+  // ---------------------------------------------------------------- grid scatter
+  dash.draw('grid', (el) => {
+    const d = get('grid');
+    if (d.status !== 'ok') { idle(el, d.status); return; }
+    const rows = d.data.map((r) => ({ c: r.combo, L: +r.lookback, dev: +r.sharpe_dev, ho: +r.sharpe_holdout, full: +r.sharpe_full }));
+    const Ls = [20, 40, 60];
+    const fr = frame(el, 320);
+    const m = { t: 14, r: 16, b: 40 };
+    const ih = fr.h - m.t - m.b;
+    const y = d3.scaleLinear().domain(d3.extent(rows.map((r) => r.ho).concat([0]))).nice().range([ih, 0]);
+    const ax = yAxis(fr.svg, y, d3.format('.1f'), 5, m.t);
+    const iw = fr.w - ax.left - m.r;
+    const x = d3.scaleLinear().domain(d3.extent(rows.map((r) => r.dev).concat([0]))).nice().range([0, iw]);
+    const g = fr.svg.append('g').attr('transform', `translate(${ax.left},${m.t})`);
+    grid(g, y, iw, 5);
+    g.append('line').attr('x1', x(0)).attr('x2', x(0)).attr('y1', 0).attr('y2', ih).style('stroke', 'var(--cds-chart-axis)');
+    zeroLine(g, y, iw);
+    g.append('g').attr('transform', `translate(0,${ih})`).call(d3.axisBottom(x).ticks(Math.max(3, Math.floor(iw / 70))).tickFormat(d3.format('.1f')).tickSizeOuter(0))
+      .call((a) => a.select('.domain').style('stroke', 'var(--cds-chart-axis)'));
+    g.append('text').attr('x', iw).attr('y', ih + 34).attr('text-anchor', 'end').text('Sharpe, development period →');
+    g.append('text').attr('x', 4).attr('y', 10).text('↑ Sharpe, holdout');
+    const best = rows.reduce((a, b) => (b.dev > a.dev ? b : a), rows[0]);
+    const dots = g.append('g').selectAll('circle').data(rows).join('circle')
+      .attr('cx', (r) => x(r.dev)).attr('cy', (r) => y(r.ho)).attr('r', 5)
+      .style('fill', (r) => col(Ls.indexOf(r.L))).style('stroke', 'var(--color-panel)').style('stroke-width', 2);
+    g.append('circle').attr('cx', x(best.dev)).attr('cy', y(best.ho)).attr('r', 10).style('fill', 'none')
+      .style('stroke', 'var(--color-fg)').style('stroke-width', 1.5);
+    g.append('text').attr('class', 'pt-strong').attr('x', x(best.dev) - 14).attr('y', y(best.ho) + 4).attr('text-anchor', 'end')
+      .text('Dev winner ' + best.c);
+    const vor = d3.Delaunay.from(rows, (r) => x(r.dev), (r) => y(r.ho));
+    g.append('rect').attr('width', iw).attr('height', ih).style('fill', 'transparent')
+      .on('pointermove', (ev) => {
+        const [mx, my] = d3.pointer(ev);
+        const r = rows[vor.find(mx, my)];
+        dots.attr('r', (q) => (q === r ? 7 : 5));
+        showTip(fr, [tipHead('Entry / exit / stop / lookback'), tipRow(col(Ls.indexOf(r.L)), r.c),
+          tipRow(null, 'Development', F.f2(r.dev)), tipRow(null, 'Holdout', F.f2(r.ho)), tipRow(null, 'Whole period', F.f2(r.full))],
+          x(r.dev) + ax.left, y(r.ho) + m.t);
+      })
+      .on('pointerleave', () => { dots.attr('r', 5); hideTip(fr); });
+  });
+
+  // ---------------------------------------------------------------- tables
+  function table(el, id, key, cols, highlight) {
+    const d = get(id);
+    if (d.status !== 'ok') {
+      el.replaceChildren();
+      if (d.status === 'error') {
+        const tr = document.createElement('tr'); const td = document.createElement('td');
+        td.colSpan = cols.length; td.className = 'pt-fail'; td.textContent = 'This table could not load its data.';
+        tr.append(td); el.append(tr);
+      }
+      return;
+    }
+    el.replaceChildren(...d.data.map((r) => {
+      const tr = document.createElement('tr');
+      tr.dataset.key = encodeURIComponent(r[key]);
+      if (highlight && highlight(r)) tr.className = 'pt-hl';
+      cols.forEach((c) => {
+        const td = document.createElement('td');
+        if (c.num) td.className = 'pt-num';
+        const v = r[c.f];
+        if (c.render) td.append(c.render(v, r));
+        else td.textContent = v === null || v === undefined || v === '' ? '—' : (c.fmt ? c.fmt(+v) : v);
+        tr.append(td);
+      });
+      return tr;
+    }));
+  }
+  const s2 = (v) => F.f2(v);
+  const pc = (v) => d3.format('.1%')(v);
+  dash.draw('t-books', (el) => table(el, 'books', 'book', [
+    { f: 'book' }, { f: 'sharpe', fmt: s2, num: 1 }, { f: 'sharpe_dev', fmt: s2, num: 1 }, { f: 'sharpe_holdout', fmt: s2, num: 1 },
+    { f: 'cagr', fmt: pc, num: 1 }, { f: 'max_dd', fmt: pc, num: 1 }, { f: 'out_of_sample' },
+  ], (r) => r.book === BOOKS[0]));
+  dash.draw('t-phase2', (el) => table(el, 'phase2', 'book', [
+    { f: 'book' }, { f: 'sharpe', fmt: s2, num: 1 }, { f: 'sharpe_dev', fmt: s2, num: 1 }, { f: 'sharpe_holdout', fmt: s2, num: 1 },
+    { f: 'gross_sharpe', fmt: s2, num: 1 }, { f: 'trades', fmt: d3.format(',.0f'), num: 1 }, { f: 'win_rate', fmt: d3.format('.0%'), num: 1 },
+    { f: 'avg_hold_days', fmt: d3.format('.1f'), num: 1 }, { f: 'avg_open_pairs', fmt: d3.format('.1f'), num: 1 },
+  ]));
+  dash.draw('t-single', (el) => table(el, 'single_pairs', 'pair', [
+    { f: 'pair' }, { f: 'times_selected', fmt: d3.format(',.0f'), num: 1 }, { f: 'beta', fmt: s2, num: 1 },
+    { f: 'round_trips', fmt: d3.format(',.0f'), num: 1 }, { f: 'sharpe', fmt: s2, num: 1 }, { f: 'max_dd', fmt: pc, num: 1 },
+  ]));
+  const chip = (v) => {
+    const s = document.createElement('span');
+    const map = { pass: ['pt-ok', 'Pass'], warn: ['pt-warn', 'Caution'], fail: ['pt-bad', 'Problem'] };
+    const [cls, txt] = map[v] || ['', v];
+    s.className = 'pt-chip ' + cls; s.textContent = txt; return s;
+  };
+  dash.draw('t-checks', (el) => table(el, 'checks', 'check', [{ f: 'check' }, { f: 'result' }, { f: 'status', render: chip }]));
+  dash.draw('t-variants', (el) => table(el, 'variants', 'variant', [
+    { f: 'variant' }, { f: 'grid_median_sharpe_dev', fmt: s2, num: 1 }, { f: 'phase25_sharpe_dev', fmt: s2, num: 1 },
+    { f: 'kept' }, { f: 'why' },
+  ], (r) => r.kept === 'chosen'));
+})();
+</script>

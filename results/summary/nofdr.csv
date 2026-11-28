@@ -1,0 +1,4 @@
+book,sharpe,gross_sharpe,cagr,ann_vol,max_dd,trades,pairs_per_quarter,quarters_in_cash
+Phase 2 without FDR,-0.3832,-0.216,-0.0109,0.0277,-0.1171,15683.0,302.5676,0.0
+Phase 2.5 without FDR,-0.5127,-0.2726,-0.0134,0.0257,-0.1359,16580.0,302.4865,0.0
+Phase 3 without FDR,-0.3653,-0.0904,-0.0099,0.0262,-0.1077,19569.0,302.4865,0.0

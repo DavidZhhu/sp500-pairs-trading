@@ -1,4 +1,4 @@
-Phase 3 (fitted on each formation year): Sharpe -0.365, CAGR -0.99%, max DD -10.8%
-Average in-sample Sharpe of the chosen setting: 10.34
-Grid held fixed: median Sharpe -0.414, 0% positive; best in hindsight 2.5/0.5/4.5/20 -0.165
-Most chosen: {'1.5/0.0/4.5/60': 7, '1.5/0.0/3.5/60': 7, '1.5/0.25/3.5/60': 4, '2.0/0.0/4.5/60': 4, '1.5/0.0/4.0/60': 3}
+Phase 3 (fitted on each formation year): Sharpe 0.356, CAGR 2.31%, max DD -14.5%
+Average in-sample Sharpe of the chosen setting: 4.36
+Grid held fixed: median Sharpe 0.202, 98% positive; best in hindsight 1.5/0.25/4.5/20 0.434
+Most chosen: {'1.5/0.0/4.5/60': 3, '1.5/0.0/4.0/40': 2, '1.5/0.0/3.5/60': 2, '1.5/0.0/3.5/40': 2, '2.5/0.25/4.5/60': 1}

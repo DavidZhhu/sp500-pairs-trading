@@ -5,7 +5,8 @@ Phase 2 / 2.5: run the backtests (course guide).
       first year (OLS on prices), enter at |z| > 2, exit when z crosses 0, 8 bps round trip.
       No loops: signals are forward-filled. Also plots the rolling hedge ratio over time.
   2b  Walk-forward: one-year formation, three-month out-of-sample trading blocks.
-        Phase 2     every pair with p < 0.05 and beta > 0; enter +/-2, exit at 0; transaction costs
+        Phase 2     every pair with p < 0.05, beta > 0 and surviving the FDR cut; enter +/-2,
+                    exit at 0; transaction costs
         Phase 2.5   adds the half-life filter (2-45 days), exit band 0.5, 5-day cooldown and the
                     short-borrow fee
 
@@ -90,6 +91,7 @@ def main():
         books[name] = {**perf(r), "gross_sharpe": sharpe(out["gross"]), "trades": len(tr),
                        "win_rate": float((tr["pnl"] > 0).mean()), "avg_hold_days": float(tr["days"].mean()),
                        "pairs_per_quarter": float(np.mean(out["pairs_per_block"])),
+                       "quarters_in_cash": int((np.array(out["pairs_per_block"]) == 0).sum()),
                        "avg_open_pairs": float(out["n_open"].mean()), "avg_gross_exposure": float(out["exposure"].mean())}
         if name == "Phase 2.5":
             chosen = pd.concat([b.pairs for _, b, _ in cache if b is not None])

@@ -3,7 +3,7 @@ Phase 3: hyperparameter tuning by grid search, fitted in sample only (course gui
 
 Grid: entry z {1.5, 2.0, 2.5} x exit z {0, 0.25, 0.5} x stop-loss z {3.5, 4.0, 4.5}
 x rolling lookback {20, 40, 60} days = 81 combinations, on top of the Phase 2.5 rules
-(half-life filter, 5-day cooldown, costs and borrow fee). Never fitted: the cointegration
+(half-life filter, 5-day cooldown, costs and borrow fee) and the FDR-cut pairs. Never fitted: the cointegration
 p-value limit (0.05) and the transaction costs.
 
 Walk-forward: for each quarter, every combination is back-tested on that quarter's pairs over

@@ -23,6 +23,10 @@ Forced exits: end of the trading block (the hedge ratio is re-estimated every qu
 before a spinoff, the last traded day before a delisting (closed at that final price), and a
 missing price.
 
+Pairs traded: p < 0.05 and beta > 0 (Phase 1), surviving a Benjamini-Hochberg cut at a 5% false
+discovery rate within the quarter (with ~5,000 tests a quarter, p < 0.05 alone lets ~250 chance
+pairs through), plus the half-life filter in Phase 2.5 and 3.
+
 Portfolio: every pair that passes the filters in a window gets an equal share of capital for
 that block (committed capital); idle capital earns zero. Days in blocks with no pairs count.
 """
@@ -52,7 +56,7 @@ class Params:
     cost_bps: float = COST_BPS
     borrow_bps: float = BORROW_BPS
     hl_filter: bool = True    # Phase 2.5 half-life filter on the pairs traded
-    fdr: bool = False         # comparison only (not in the guide): Benjamini-Hochberg 5% cut on top
+    fdr: bool = True          # Benjamini-Hochberg 5% false-discovery-rate cut on top of p < 0.05
 
 
 PHASE2 = Params(entry=2.0, exit=0.0, stop=np.inf, cooldown=0, borrow_bps=0.0, hl_filter=False)
@@ -203,16 +207,17 @@ def load_tests(formation: int = FORMATION) -> pd.DataFrame:
     return pd.read_parquet(RESULTS / f"phase1_tests_F{formation}.parquet")
 
 
-def choose_pairs(tests_w: pd.DataFrame, hl_filter: bool, fdr: bool = False) -> pd.DataFrame:
+def choose_pairs(tests_w: pd.DataFrame, hl_filter: bool, fdr: bool = True) -> pd.DataFrame:
     """Every pair that passes: p < 0.05 and beta > 0, plus the half-life filter in Phase 2.5.
-    fdr=True (comparison only) also requires the Benjamini-Hochberg cut within the window."""
+    fdr=True (the default) also requires the Benjamini-Hochberg 5% cut within the window;
+    fdr=False is the guide's plain p < 0.05 rule (comparison books)."""
     ok = passes(tests_w, hl_filter)
     if fdr:
         ok &= bh_keep(tests_w)
     return tests_w[ok].sort_values("pvalue").reset_index(drop=True)
 
 
-def blocks(m, tests: pd.DataFrame, hl_filter: bool, fdr: bool = False, formation: int = FORMATION):
+def blocks(m, tests: pd.DataFrame, hl_filter: bool, fdr: bool = True, formation: int = FORMATION):
     """Yield (window, Block or None, trading dates) for every walk-forward trading block."""
     spinoffs = m.spinoff_dates()
     for w, (fs, fe, ts, te) in enumerate(walk_forward_windows(m.dates, formation, STEP)):
@@ -220,7 +225,7 @@ def blocks(m, tests: pd.DataFrame, hl_filter: bool, fdr: bool = False, formation
         yield w, (build_block(m, pairs, ts, te, spinoffs) if len(pairs) else None), m.dates[ts : te + 1]
 
 
-def cached_blocks(m, tests, hl_filter: bool, fdr: bool = False) -> list:
+def cached_blocks(m, tests, hl_filter: bool, fdr: bool = True) -> list:
     return list(blocks(m, tests, hl_filter, fdr))
 
 

@@ -61,12 +61,13 @@
 
 <div class="pt">
   <header class="pt-head" id="overview">
-    <p class="pt-eyebrow">Point-in-time S&amp;P 500 · Yahoo prices · Aug 2016 – Aug 2026 · Phases 0–3 of the course guide</p>
+    <p class="pt-eyebrow">Point-in-time S&amp;P 500 · Yahoo prices · Aug 2016 – Aug 2026 · Phases 0–3 of the course guide, with an FDR cut</p>
     <h1 class="pt-title">S&amp;P 500 pairs trading backtest</h1>
     <p class="pt-lede" id="verdict">
-      <span class="pt-v-miss">Built exactly as the course guide describes, the Phase 3 strategy earned a Sharpe ratio of <b data-draw="kpi" data-source="headline" data-field="value" data-where="metric=phase3_sharpe" data-fmt="f2">—</b> over <span data-draw="kpi" data-source="headline" data-field="value" data-where="metric=years" data-fmt="f1">—</span> years out of sample, short of the <b data-draw="target">—</b> target. The guide's Phase 2.5 rules on their own earned <span data-draw="kpi" data-source="headline" data-field="value" data-where="metric=phase25_sharpe" data-fmt="f2">—</span>. Adding a false-discovery-rate cut, which the guide doesn't use, lifts Phase 3 to <b data-draw="kpi" data-source="headline" data-field="value" data-where="metric=fdr_phase3_sharpe" data-fmt="f2">—</b>.</span>
-      <span class="pt-v-hit">Built exactly as the course guide describes, the Phase 3 strategy earned a Sharpe ratio of <b data-draw="kpi" data-source="headline" data-field="value" data-where="metric=phase3_sharpe" data-fmt="f2">—</b> over <span data-draw="kpi" data-source="headline" data-field="value" data-where="metric=years" data-fmt="f1">—</span> years out of sample, above the <b data-draw="target">—</b> target.</span>
+      <span class="pt-v-miss">With the course guide's rules plus a false-discovery-rate cut on the cointegration tests, the Phase 3 strategy earned a Sharpe ratio of <b data-draw="kpi" data-source="headline" data-field="value" data-where="metric=phase3_sharpe" data-fmt="f2">—</b> over <span data-draw="kpi" data-source="headline" data-field="value" data-where="metric=years" data-fmt="f1">—</span> years out of sample, short of the <b data-draw="target">—</b> target.</span>
+      <span class="pt-v-hit">With the course guide's rules plus a false-discovery-rate cut on the cointegration tests, the Phase 3 strategy earned a Sharpe ratio of <b data-draw="kpi" data-source="headline" data-field="value" data-where="metric=phase3_sharpe" data-fmt="f2">—</b> over <span data-draw="kpi" data-source="headline" data-field="value" data-where="metric=years" data-fmt="f1">—</span> years out of sample, just above the <b data-draw="target">—</b> target.</span>
       <span data-draw="verdict"></span>
+      It trades about <span data-draw="kpi" data-source="headline" data-field="value" data-where="metric=pairs_per_quarter" data-fmt="c0">—</span> pairs a quarter, holds none in <span data-draw="kpi" data-source="headline" data-field="value" data-where="metric=quarters_in_cash" data-fmt="c0">—</span> of 37 quarters, and is only <span data-draw="kpi" data-source="headline" data-field="value" data-where="metric=tstat" data-fmt="f1">—</span> standard errors from zero, so the edge is not statistically proven. Without the cut, the guide's plain p &lt; 0.05 rule earns <span data-draw="kpi" data-source="headline" data-field="value" data-where="metric=nofdr_phase3_sharpe" data-fmt="f2">—</span>.
     </p>
   </header>
 
@@ -95,7 +96,7 @@
     <div class="pt-tile" id="tile-pairs">
       <p class="pt-tile-label">Pairs traded each quarter</p>
       <span class="pt-big dash-skeleton" data-draw="kpi" data-source="headline" data-field="value" data-where="metric=pairs_per_quarter" data-fmt="c0">—</span>
-      <p class="pt-tile-note">Every pair with p &lt; 0.05 and a positive hedge ratio, each with an equal share of capital.</p>
+      <p class="pt-tile-note">Pairs with p &lt; 0.05 and a positive hedge ratio that survive the 5% false-discovery-rate cut, each with an equal share of capital. <span data-draw="kpi" data-source="headline" data-field="value" data-where="metric=quarters_in_cash" data-fmt="c0">—</span> of 37 quarters have none.</p>
     </div>
     <div class="pt-tile" id="tile-hindsight">
       <p class="pt-tile-label">Best grid setting, picked with hindsight</p>
@@ -177,7 +178,7 @@
 
   <section class="pt-sec" id="phase1">
     <h2>Phase 1 · Pair selection</h2>
-    <p class="pt-sec-intro">Each quarter, every pair of stocks in the same GICS4 industry group is tested with Engle–Granger over the previous year: regress one price series on the other, then test the residuals for stationarity (ADF). Pairs with p &lt; 0.05 and a positive hedge ratio are kept.</p>
+    <p class="pt-sec-intro">Each quarter, every pair of stocks in the same GICS4 industry group is tested with Engle–Granger over the previous year: regress one price series on the other, then test the residuals for stationarity (ADF). Pairs with p &lt; 0.05 and a positive hedge ratio pass, and a Benjamini–Hochberg cut at a 5% false discovery rate then removes those likely to be chance.</p>
     <div class="pt-pair">
       <div class="pt-card" id="selection-card">
         <h3>Pairs passing each quarter, against chance</h3>
@@ -186,7 +187,7 @@
           <li><i class="pt-sw-line pt-ref"></i>p &lt; 0.05 expected by chance alone</li>
         </ul>
         <div class="pt-chart dash-skeleton" data-draw="selection" data-source="selection" data-label="Pairs passing the cointegration test each quarter compared with the number expected by chance"></div>
-        <p class="pt-cap">Chance alone puts about <span data-draw="kpi" data-source="headline" data-field="value" data-where="metric=chance_per_quarter" data-fmt="c0">—</span> pairs below p = 0.05 each quarter. A false-discovery-rate cut, which the guide doesn't use, would keep about <span data-draw="kpi" data-source="headline" data-field="value" data-where="metric=bh_per_quarter" data-fmt="c0">—</span>.</p>
+        <p class="pt-cap">Chance alone puts about <span data-draw="kpi" data-source="headline" data-field="value" data-where="metric=chance_per_quarter" data-fmt="c0">—</span> pairs below p = 0.05 each quarter, close to the <span data-draw="kpi" data-source="headline" data-field="value" data-where="metric=p05_per_quarter" data-fmt="c0">—</span> that pass. The false-discovery-rate cut keeps about <span data-draw="kpi" data-source="headline" data-field="value" data-where="metric=bh_per_quarter" data-fmt="c0">—</span> a quarter, and those are the pairs traded.</p>
       </div>
       <div class="pt-card" id="pvalue-card">
         <h3>Where the p-values fall, 0 to 0.1</h3>
@@ -217,11 +218,12 @@
             <th class="pt-num" data-field="win_rate">Winners</th>
             <th class="pt-num" data-field="avg_hold_days">Days held</th>
             <th class="pt-num" data-field="pairs_per_quarter">Pairs a quarter</th>
+            <th class="pt-num" data-field="quarters_in_cash">Quarters in cash</th>
           </tr></thead>
           <tbody data-draw="t-phase2"></tbody>
         </table>
       </div>
-      <p class="pt-cap">Phase 2: enter at |z| 2, exit when z crosses 0. Phase 2.5: exit at |z| 0.5, 5-day cooldown after each trade, half-life filter of 2–45 days, borrow fee.</p>
+      <p class="pt-cap">Phase 2: enter at |z| 2, exit when z crosses 0. Phase 2.5: exit at |z| 0.5, 5-day cooldown after each trade, half-life filter of 2–45 days, borrow fee. Both trade only pairs that survive the false-discovery-rate cut.</p>
     </div>
     <div class="pt-card" id="single-card">
       <h3>Vectorised single-pair backtests</h3>
@@ -259,12 +261,12 @@
   </section>
 
   <section class="pt-sec" id="fdr">
-    <h2>Comparison · False-discovery-rate cut (not in the guide)</h2>
-    <p class="pt-sec-intro">The guide trades every pair with p &lt; 0.05, and chance alone supplies most of them. These books rerun Phase 2, 2.5 and 3 on only the pairs that also pass a Benjamini–Hochberg cut at a 5% false discovery rate within each quarter. Everything else is unchanged; quarters with no surviving pair sit in cash.</p>
-    <div class="pt-card" id="fdr-card">
-      <h3>The same books with the cut</h3>
+    <h2>Comparison · Without the FDR cut (the guide's plain p &lt; 0.05)</h2>
+    <p class="pt-sec-intro">The course guide itself trades every pair with p &lt; 0.05: about <span data-draw="kpi" data-source="headline" data-field="value" data-where="metric=nofdr_pairs_per_quarter" data-fmt="c0">—</span> pairs a quarter, most of them chance. These books rerun Phase 2, 2.5 and 3 that way, with everything else unchanged.</p>
+    <div class="pt-card" id="nofdr-card">
+      <h3>The same books without the cut</h3>
       <div class="pt-tablewrap">
-        <table class="pt-table" data-source="fdr" data-row-key="book">
+        <table class="pt-table" data-source="nofdr" data-row-key="book">
           <thead><tr>
             <th data-field="book">Book</th>
             <th class="pt-num" data-field="sharpe">Sharpe</th>
@@ -276,16 +278,16 @@
             <th class="pt-num" data-field="pairs_per_quarter">Pairs a quarter</th>
             <th class="pt-num" data-field="quarters_in_cash">Quarters in cash</th>
           </tr></thead>
-          <tbody data-draw="t-fdr"></tbody>
+          <tbody data-draw="t-nofdr"></tbody>
         </table>
       </div>
       <ul class="pt-legend" aria-label="Legend">
-        <li><i class="pt-sw-line" data-sw="0"></i>Phase 3 + FDR</li>
-        <li><i class="pt-sw-line" data-sw="1"></i>Phase 2.5 + FDR</li>
-        <li><i class="pt-sw-line" data-sw="2"></i>Phase 2 + FDR</li>
+        <li><i class="pt-sw-line" data-sw="0"></i>Phase 3 without FDR</li>
+        <li><i class="pt-sw-line" data-sw="1"></i>Phase 2.5 without FDR</li>
+        <li><i class="pt-sw-line" data-sw="2"></i>Phase 2 without FDR</li>
       </ul>
-      <div class="pt-chart pt-tall dash-skeleton" data-draw="equity" data-source="fdr_equity" data-series="Phase 3 + FDR|Phase 2.5 + FDR|Phase 2 + FDR" data-label="Cumulative return of the Phase 2, 2.5 and 3 books with a false-discovery-rate cut, August 2017 to August 2026"></div>
-      <p class="pt-cap">Phase 3 with the cut reaches <span data-draw="kpi" data-source="headline" data-field="value" data-where="metric=fdr_phase3_sharpe" data-fmt="f2">—</span>, but on about <span data-draw="kpi" data-source="headline" data-field="value" data-where="metric=bh_per_quarter" data-fmt="c0">—</span> pairs a quarter, with <span data-draw="kpi" data-source="headline" data-field="value" data-where="metric=fdr_quarters_in_cash" data-fmt="c0">—</span> of 37 quarters in cash. Over nine years that Sharpe is only <span data-draw="kpi" data-source="headline" data-field="value" data-where="metric=fdr_tstat" data-fmt="f1">—</span> standard errors from zero, so it isn't statistically significant, and most of the gain comes from 2024–26.</p>
+      <div class="pt-chart pt-tall dash-skeleton" data-draw="equity" data-source="nofdr_equity" data-series="Phase 3 without FDR|Phase 2.5 without FDR|Phase 2 without FDR" data-label="Cumulative return of the Phase 2, 2.5 and 3 books without the false-discovery-rate cut, August 2017 to August 2026"></div>
+      <p class="pt-cap">Without the cut every book loses money, even before costs: Phase 3 earns <span data-draw="kpi" data-source="headline" data-field="value" data-where="metric=nofdr_phase3_sharpe" data-fmt="f2">—</span>. The chance pairs don't mean-revert.</p>
     </div>
   </section>
 
@@ -311,6 +313,7 @@
       <dt>Sharpe ratio</dt><dd>Mean daily return divided by its standard deviation, times the square root of 252. Days with no open pairs count as zero.</dd>
       <dt>Out of sample</dt><dd>Every quarter uses pairs and hedge ratios estimated on the year before it; Phase 3 also fits its setting on that year only.</dd>
       <dt>Engle–Granger</dt><dd>One regression per pair, with the first ticker alphabetically as Y, then an ADF test on the residuals (statsmodels coint, AIC lag choice).</dd>
+      <dt>FDR cut</dt><dd>Benjamini–Hochberg at a 5% false discovery rate over every pair tested in a quarter, on top of p &lt; 0.05. Not in the guide; added after seeing the plain p &lt; 0.05 results, so it was not chosen blind.</dd>
       <dt>Costs</dt><dd>8 bps per round trip on gross notional, plus 50 bps a year on the short leg in Phase 2.5 and 3. Fixed, never tuned.</dd>
       <dt>Capital</dt><dd>Each pair traded in a quarter gets an equal share of capital. Leverage would scale return and risk together and leave the Sharpe ratio unchanged.</dd>
       <dt>Forced exits</dt><dd>End of each three-month block, the day before a spinoff, a delisting, or a missing price.</dd>
@@ -738,17 +741,18 @@
   dash.draw('t-phase2', (el) => table(el, 'phase2', 'book', [
     { f: 'book' }, { f: 'sharpe', fmt: s2, num: 1 }, { f: 'gross_sharpe', fmt: s2, num: 1 }, { f: 'cagr', fmt: pc, num: 1 },
     { f: 'max_dd', fmt: pc, num: 1 }, { f: 'trades', fmt: d3.format(',.0f'), num: 1 }, { f: 'win_rate', fmt: d3.format('.0%'), num: 1 },
-    { f: 'avg_hold_days', fmt: d3.format('.1f'), num: 1 }, { f: 'pairs_per_quarter', fmt: d3.format(',.0f'), num: 1 },
+    { f: 'avg_hold_days', fmt: d3.format('.1f'), num: 1 }, { f: 'pairs_per_quarter', fmt: d3.format('.1f'), num: 1 },
+    { f: 'quarters_in_cash', fmt: d3.format(',.0f'), num: 1 },
   ]));
   dash.draw('t-single', (el) => table(el, 'single_pairs', 'pair', [
     { f: 'pair' }, { f: 'times_selected', fmt: d3.format(',.0f'), num: 1 }, { f: 'beta', fmt: s2, num: 1 },
     { f: 'round_trips', fmt: d3.format(',.0f'), num: 1 }, { f: 'sharpe', fmt: s2, num: 1 }, { f: 'max_dd', fmt: pc, num: 1 },
   ]));
-  dash.draw('t-fdr', (el) => table(el, 'fdr', 'book', [
+  dash.draw('t-nofdr', (el) => table(el, 'nofdr', 'book', [
     { f: 'book' }, { f: 'sharpe', fmt: s2, num: 1 }, { f: 'gross_sharpe', fmt: s2, num: 1 }, { f: 'cagr', fmt: pc, num: 1 },
     { f: 'ann_vol', fmt: pc, num: 1 }, { f: 'max_dd', fmt: pc, num: 1 }, { f: 'trades', fmt: d3.format(',.0f'), num: 1 },
     { f: 'pairs_per_quarter', fmt: d3.format('.1f'), num: 1 }, { f: 'quarters_in_cash', fmt: d3.format(',.0f'), num: 1 },
-  ], (r) => r.book === 'Phase 3 + FDR'));
+  ], (r) => r.book === 'Phase 3 without FDR'));
   const chip = (v) => {
     const s = document.createElement('span');
     const map = { pass: ['pt-ok', 'Pass'], warn: ['pt-warn', 'Caution'], fail: ['pt-bad', 'Problem'] };

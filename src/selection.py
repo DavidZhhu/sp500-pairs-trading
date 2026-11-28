@@ -126,13 +126,13 @@ def passes(df: pd.DataFrame, hl_filter: bool = True) -> pd.Series:
 
 def bh_keep(df: pd.DataFrame) -> pd.Series:
     """Benjamini-Hochberg at a 5% false discovery rate over every pair tested in one window.
-    Not in the course guide: used only by the FDR comparison books (fdr_comparison.py)."""
+    Applied by the backtest on top of the guide's p < 0.05 (backtest.choose_pairs)."""
     return pd.Series(multipletests(df["pvalue"], alpha=P_MAX, method="fdr_bh")[0], index=df.index)
 
 
 def summarize(tests: pd.DataFrame) -> pd.DataFrame:
-    """Per-window counts. The Benjamini-Hochberg column is for reference only: the guide uses a
-    plain p < 0.05 cut, and so does the backtest."""
+    """Per-window counts: tests, p < 0.05 with beta > 0, the chance level, and the pairs that also
+    survive the Benjamini-Hochberg cut (the ones traded, before the half-life filter)."""
     rows = []
     for w, df in tests.groupby("window"):
         bh = bh_keep(df) & (df["beta"] > 0)
@@ -178,7 +178,7 @@ def main():
     summ.to_csv(RESULTS / f"phase1_summary_F{args.formation}.csv", index=False)
     print(f"\nTested {summ['pairs_tested'].sum():,} pair-windows; p<0.05 and beta>0: {summ['p<0.05_beta>0'].sum():,} "
           f"(p<0.05 by chance: {summ['expected_by_chance'].sum():,.0f}); with the half-life filter: "
-          f"{summ['with_half_life_filter'].sum():,}; BH FDR 5% would keep {summ['bh_fdr_5pct'].sum():,}")
+          f"{summ['with_half_life_filter'].sum():,}; after the BH FDR 5% cut: {summ['bh_fdr_5pct'].sum():,}")
 
 
 if __name__ == "__main__":

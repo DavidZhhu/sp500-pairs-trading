@@ -1,5 +1,5 @@
 book,sharpe,cagr,ann_vol,max_dd,out_of_sample
-Phase 3 (fitted each quarter),-0.3653,-0.0099,0.0262,-0.1077,yes
-Phase 2.5,-0.5127,-0.0134,0.0257,-0.1359,yes
-Phase 2,-0.3832,-0.0109,0.0277,-0.1171,yes
-"Best grid setting held fixed, picked with hindsight (2.5/0.5/4.5/20)",-0.165,,,,no
+Phase 3 (fitted each quarter),0.3557,0.0231,0.0712,-0.1455,yes
+Phase 2.5,0.1571,0.0081,0.0646,-0.1705,yes
+Phase 2,0.1991,0.0113,0.0682,-0.2043,yes
+"Best grid setting held fixed, picked with hindsight (1.5/0.25/4.5/20)",0.4342,,,,no

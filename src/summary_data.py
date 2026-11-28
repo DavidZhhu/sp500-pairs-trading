@@ -24,7 +24,7 @@ def r4(x):
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
-    for old in ("variants.csv",):
+    for old in ("variants.csv", "fdr.csv", "fdr_equity.csv"):
         (OUT / old).unlink(missing_ok=True)
     p2 = pd.read_parquet(RESULTS / "phase2_returns.parquet")
     p3 = pd.read_parquet(RESULTS / "phase3_returns.parquet")["Phase 3"]
@@ -50,24 +50,26 @@ def main():
     s = perf(p3)
     head = [("phase3_sharpe", s["sharpe"]), ("phase25_sharpe", sharpe(p2["Phase 2.5"])), ("phase2_sharpe", sharpe(p2["Phase 2"])),
             ("cagr", s["cagr"]), ("ann_vol", s["ann_vol"]), ("max_dd", s["max_dd"]), ("years", len(p3) / TRADING_DAYS),
-            ("pairs_per_quarter", books2.loc["Phase 2.5", "pairs_per_quarter"]), ("best_hindsight", best["sharpe"])]
-    fdr_path = RESULTS / "fdr_books.csv"
-    if fdr_path.exists():                       # comparison books (not in the guide), from fdr_comparison.py
-        fb = pd.read_csv(fdr_path, index_col=0)
-        fr = pd.read_parquet(RESULTS / "fdr_returns.parquet")
-        head += [("fdr_phase3_sharpe", fb.loc["Phase 3 + FDR", "sharpe"]),
-                 ("fdr_quarters_in_cash", fb.loc["Phase 3 + FDR", "quarters_in_cash"]),
-                 ("fdr_tstat", fb.loc["Phase 3 + FDR", "sharpe"] * np.sqrt(len(fr) / TRADING_DAYS))]
-        fb.reset_index().rename(columns={"index": "book"})[
+            ("pairs_per_quarter", books2.loc["Phase 2.5", "pairs_per_quarter"]), ("best_hindsight", best["sharpe"]),
+            ("tstat", s["sharpe"] * np.sqrt(len(p3) / TRADING_DAYS)),
+            ("quarters_in_cash", books2.loc["Phase 2.5", "quarters_in_cash"])]
+    nofdr_path = RESULTS / "nofdr_books.csv"
+    if nofdr_path.exists():                     # comparison books without the FDR cut (nofdr_comparison.py)
+        nb = pd.read_csv(nofdr_path, index_col=0)
+        nr = pd.read_parquet(RESULTS / "nofdr_returns.parquet")
+        head += [("nofdr_phase3_sharpe", nb.loc["Phase 3 without FDR", "sharpe"]),
+                 ("nofdr_pairs_per_quarter", nb.loc["Phase 2.5 without FDR", "pairs_per_quarter"])]
+        nb.reset_index().rename(columns={"index": "book"})[
             ["book", "sharpe", "gross_sharpe", "cagr", "ann_vol", "max_dd", "trades", "pairs_per_quarter", "quarters_in_cash"]
-        ].round(4).to_csv(OUT / "fdr.csv", index=False)
+        ].round(4).to_csv(OUT / "nofdr.csv", index=False)
         eq = []
-        for name in ["Phase 3 + FDR", "Phase 2.5 + FDR", "Phase 2 + FDR"]:
-            c = (1 + fr[name].fillna(0)).cumprod().resample("W-FRI").last() - 1
+        for name in ["Phase 3 without FDR", "Phase 2.5 without FDR", "Phase 2 without FDR"]:
+            c = (1 + nr[name].fillna(0)).cumprod().resample("W-FRI").last() - 1
             eq += [{"date": d.strftime("%Y-%m-%d"), "book": name, "cum_return": r4(v)} for d, v in c.items()]
-        pd.DataFrame(eq).to_csv(OUT / "fdr_equity.csv", index=False)
+        pd.DataFrame(eq).to_csv(OUT / "nofdr_equity.csv", index=False)
     sel0 = pd.read_csv(RESULTS / f"phase1_summary_F{FORMATION}.csv")
-    head += [("chance_per_quarter", sel0["expected_by_chance"].mean()), ("bh_per_quarter", sel0["bh_fdr_5pct"].mean())]
+    head += [("chance_per_quarter", sel0["expected_by_chance"].mean()), ("bh_per_quarter", sel0["bh_fdr_5pct"].mean()),
+             ("p05_per_quarter", sel0["p<0.05_beta>0"].mean())]
     pd.DataFrame([{"metric": k, "value": r4(v)} for k, v in head]).to_csv(OUT / "headline.csv", index=False)
 
     # ---- weekly cumulative return per book (long format)
@@ -129,7 +131,7 @@ def main():
     # ---- Phase 2 books and single pairs
     b2 = books2.reset_index().rename(columns={"index": "book"})
     b2[["book", "sharpe", "gross_sharpe", "cagr", "max_dd", "trades", "win_rate", "avg_hold_days",
-        "pairs_per_quarter", "avg_open_pairs"]].round(4).to_csv(OUT / "phase2.csv", index=False)
+        "pairs_per_quarter", "quarters_in_cash"]].round(4).to_csv(OUT / "phase2.csv", index=False)
     sp = pd.read_csv(RESULTS / "phase2_single_pairs.csv")
     sp[["pair", "times_selected", "beta", "round_trips", "sharpe", "cagr", "max_dd"]].round(4).to_csv(OUT / "single_pairs.csv", index=False)
 

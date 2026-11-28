@@ -1,3 +1,3 @@
-book,sharpe,gross_sharpe,cagr,max_dd,trades,win_rate,avg_hold_days,pairs_per_quarter,avg_open_pairs
-Phase 2,-0.3832,-0.216,-0.0109,-0.1171,15683.0,0.6015,24.3802,302.5676,167.4792
-Phase 2.5,-0.5127,-0.2726,-0.0134,-0.1359,16580.0,0.6138,19.2985,302.4865,140.1529
+book,sharpe,gross_sharpe,cagr,max_dd,trades,win_rate,avg_hold_days,pairs_per_quarter,quarters_in_cash
+Phase 2,0.1991,0.2452,0.0113,-0.2043,280.0,0.575,24.5893,5.4595,13.0
+Phase 2.5,0.1571,0.2201,0.0081,-0.1705,295.0,0.5898,18.8441,5.4324,13.0

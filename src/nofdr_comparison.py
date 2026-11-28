@@ -1,13 +1,11 @@
 """
-Comparison books with a false-discovery-rate cut (NOT part of the course guide).
+Comparison books without the false-discovery-rate cut: the course guide's plain p < 0.05 rule.
 
-The guide trades every pair with p < 0.05. With about 4,500-6,000 pairs tested per quarter, chance
-alone puts about 270 of them below 0.05, so most traded pairs are noise. Here the same Phase 2,
-2.5 and 3 books are rerun on only the pairs that also survive a Benjamini-Hochberg cut at a 5%
-false discovery rate within each quarter. Everything else is unchanged. Quarters where no pair
-survives sit in cash.
+The main pipeline trades pairs with p < 0.05, beta > 0 that also survive a Benjamini-Hochberg cut
+at a 5% false discovery rate. Here the same Phase 2, 2.5 and 3 books are rerun on every pair with
+p < 0.05 and beta > 0 (about 300 a quarter, most of them chance). Everything else is unchanged.
 
-Outputs: results/fdr_books.csv, results/fdr_returns.parquet, results/fdr_phase3_choices.csv
+Outputs: results/nofdr_books.csv, results/nofdr_returns.parquet, results/nofdr_phase3_choices.csv
 """
 
 from __future__ import annotations
@@ -35,20 +33,20 @@ def main():
     m = load_market()
     tests = load_tests()
     books, rets = {}, {}
-    for name, p in [("Phase 2 + FDR", replace(PHASE2, fdr=True)), ("Phase 2.5 + FDR", replace(PHASE25, fdr=True))]:
-        cache = cached_blocks(m, tests, p.hl_filter, fdr=True)
+    for name, p in [("Phase 2 without FDR", replace(PHASE2, fdr=False)), ("Phase 2.5 without FDR", replace(PHASE25, fdr=False))]:
+        cache = cached_blocks(m, tests, p.hl_filter, fdr=False)
         out = run_book(m, tests, p, cache=cache, record=True)
         books[name], rets[name] = stats(out), out["returns"]
 
-    cache = cached_blocks(m, tests, hl_filter=True, fdr=True)
+    cache = cached_blocks(m, tests, hl_filter=True, fdr=False)
     choice, choices = fit_in_sample(m, cache)
-    out = run_book(m, tests, choice or replace(PHASE25, fdr=True), cache=cache, record=True)
-    books["Phase 3 + FDR"], rets["Phase 3 + FDR"] = stats(out), out["returns"]
-    choices.to_csv(RESULTS / "fdr_phase3_choices.csv", index=False)
+    out = run_book(m, tests, choice, cache=cache, record=True)
+    books["Phase 3 without FDR"], rets["Phase 3 without FDR"] = stats(out), out["returns"]
+    choices.to_csv(RESULTS / "nofdr_phase3_choices.csv", index=False)
 
     bk = pd.DataFrame(books).T
-    bk.to_csv(RESULTS / "fdr_books.csv")
-    pd.DataFrame(rets).to_parquet(RESULTS / "fdr_returns.parquet")
+    bk.to_csv(RESULTS / "nofdr_books.csv")
+    pd.DataFrame(rets).to_parquet(RESULTS / "nofdr_returns.parquet")
     print(bk[["sharpe", "gross_sharpe", "cagr", "ann_vol", "max_dd", "trades", "win_rate", "pairs_per_quarter",
               "quarters_in_cash"]].astype(float).round(3).to_string())
 

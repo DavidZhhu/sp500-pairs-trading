@@ -4,10 +4,10 @@
     "no_same_day_return": true
   },
   "hedge_ratio": {
-    "pairs_reselected_next_quarter": 2486,
-    "share_reselected": 0.2221229449606862,
-    "median_abs_rel_change": 0.12465012664723699,
-    "share_change_over_25pct": 0.2843925985518906
+    "pairs_reselected_next_quarter": 5,
+    "share_reselected": 0.024875621890547265,
+    "median_abs_rel_change": 0.11250569025802472,
+    "share_change_over_25pct": 0.4
   },
   "coint_defaults": {
     "sample": 1500,

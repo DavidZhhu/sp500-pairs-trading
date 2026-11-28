@@ -1,19 +1,19 @@
 {
   "phase3": {
-    "sharpe": -0.365281855666716,
-    "cagr": -0.00987441256136723,
-    "ann_vol": 0.026225957099084887,
-    "max_dd": -0.10772122456003641,
-    "total_return": -0.08597931355070365,
+    "sharpe": 0.35567179630728996,
+    "cagr": 0.02308015117115758,
+    "ann_vol": 0.07123334241872294,
+    "max_dd": -0.14549252720003203,
+    "total_return": 0.2296366284567426,
     "days": 2283,
-    "gross_sharpe": -0.0903583863114985,
-    "trades": 19569
+    "gross_sharpe": 0.43308638471021543,
+    "trades": 403
   },
-  "grid_median_sharpe": -0.41402691518856943,
-  "grid_share_positive": 0.0,
+  "grid_median_sharpe": 0.20244706559366019,
+  "grid_share_positive": 0.9753086419753086,
   "best_fixed_in_hindsight": {
-    "combo": "2.5/0.5/4.5/20",
-    "sharpe": -0.16502863879928056
+    "combo": "1.5/0.25/4.5/20",
+    "sharpe": 0.4341623517909249
   },
-  "mean_in_sample_sharpe_of_choice": 10.339866590928768
+  "mean_in_sample_sharpe_of_choice": 4.356205121506526
 }

@@ -1,5 +1,5 @@
 check,result,status
 Look-ahead: rolling z-score uses only past data (.shift(1)),Passed: changing tomorrow's spread leaves today's z unchanged,pass
 Look-ahead: a trade opened at the close of day t earns nothing on day t,Passed,pass
-Hedge-ratio stability between quarters,"22% of pairs are selected again next quarter; their hedge ratio moves 12% (median), 28% move more than 25%",warn
+Hedge-ratio stability between quarters,"2% of pairs are selected again next quarter; their hedge ratio moves 11% (median), 40% move more than 25%",warn
 coint() defaults: AIC vs BIC lag choice,"Same decision on 97% of 1,500 tests; median lag 0 (AIC) vs 0 (BIC); default maximum lag 16 on 252 days",pass

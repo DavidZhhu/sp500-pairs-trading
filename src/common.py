@@ -3,7 +3,7 @@ Shared data access for Phases 1-3 (adapted from the earlier project).
 
 Everything downstream works on WIDE date x ticker matrices built here:
     log_px      log adjusted close; NaN after a ticker's last traded day (stale vendor rows dropped)
-                and on Tiingo rows with zero volume (vendor-padded halt days, e.g. SIVB March 2023)
+                and on rows with 100 shares or fewer (vendor padding after a last trade)
     ret         simple daily return of adj_close. On the first missing day after a valid price
                 (a halt, or the day after the last trade) it is the mark to the next valid price
                 within GAP_MARK_DAYS rows, or 0 if there is none (closed at the last traded close).
@@ -12,13 +12,14 @@ Everything downstream works on WIDE date x ticker matrices built here:
     member      bool, ticker was an S&P 500 member on that day (point-in-time; latest
                 change-log snapshot dated on or before the day)
 
-Prices are Yahoo plus the Tiingo fallback for delisted / acquired names Yahoo no longer
-carries (data_pipeline.py), so the universe is not survivorship-biased towards today's names.
-plus the GICS map and the corporate-events table.
+Prices are Yahoo only (data_pipeline.py). Point-in-time members Yahoo no longer carries have no
+price history and are left out (data/missing_tickers.csv), so some survivorship bias remains.
+Also loaded: the GICS map and the corporate-events table.
 
-GICS buckets come from gics_at(date): the point-in-time classification in force that month
-(data/gics_monthly.parquet, built by gics_mapping.py). Set GICS_MODE=static to use the old
-single current-structure table (data/gics.csv from gics.py) instead, e.g. for comparisons.
+GICS buckets come from gics_at(date). By default every ticker has one GICS2/GICS4 code, as
+in the course guide: current constituents from the current list, delisted names from
+their last classification (data/gics.csv, built by gics.py). GICS_MODE=pit switches to the
+monthly point-in-time table (data/gics_monthly.parquet).
 """
 
 from __future__ import annotations
@@ -35,7 +36,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data"
 RESULTS = ROOT / "results"
 TRADING_DAYS = 252
-GICS_MODE = os.environ.get("GICS_MODE", "pit")   # "pit" (point-in-time) or "static"
+GICS_MODE = os.environ.get("GICS_MODE", "static")   # "static": one code per ticker (the guide); "pit": monthly
 GAP_MARK_DAYS = 126                              # how far ahead a stuck position is marked
 
 
@@ -119,12 +120,9 @@ def gap_marked_returns(px: pd.DataFrame, horizon: int = GAP_MARK_DAYS) -> pd.Dat
 def load_market() -> Market:
     p = pd.read_parquet(DATA / "prices.parquet", columns=["date", "ticker", "adj_close", "volume", "source"])
     p["ticker"] = p["ticker"].astype(str)
-    # a real trading day for an S&P 500 stock has far more than 100 shares; vendors pad delisted
-    # names with token-volume rows (e.g. AVB 2026-08-17: volume 1 after its last trade on 08-14)
+    # a real trading day for an S&P 500 stock has far more than 100 shares; vendors can pad a
+    # delisted name with token-volume rows after its last trade
     last_traded = p[p["volume"] > 100].groupby("ticker")["date"].max()
-    # Tiingo pads halted names with flat zero-volume rows: treat them as missing prices
-    # (Yahoo's zero-volume rows are real pre-listing / thin days and are kept)
-    p.loc[(p["source"].astype(str) == "tiingo") & (p["volume"] <= 100), "adj_close"] = np.nan
 
     px = p.pivot(index="date", columns="ticker", values="adj_close").sort_index()
     # trading calendar: days on which most tickers have a price (drops vendor-only holidays)

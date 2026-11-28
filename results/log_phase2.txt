@@ -1,0 +1,11 @@
+Phase 2 / 2.5 walk-forward books:
+           sharpe  gross_sharpe   cagr  max_dd   trades  win_rate  avg_hold_days  pairs_per_quarter  avg_open_pairs
+Phase 2    -0.383        -0.216 -0.011  -0.117  15683.0     0.601         24.380            302.568         167.479
+Phase 2.5  -0.513        -0.273 -0.013  -0.136  16580.0     0.614         19.298            302.486         140.153
+
+Phase 2a single pairs (vectorised, hedge ratio from the first year):
+    pair  times_selected  beta  round_trips  sharpe   cagr  max_dd
+NWS/NWSA              12 1.034           36   0.302  0.008  -0.065
+ CMS/DUK              11 0.668           38   0.351  0.014  -0.085
+   CMS/D              11 0.893           45   0.585  0.033  -0.110
+  KO/PEP               0 0.283           35  -0.335 -0.024  -0.251

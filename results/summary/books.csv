@@ -1,8 +1,5 @@
-book,sharpe,sharpe_dev,sharpe_holdout,cagr,ann_vol,max_dd,out_of_sample
-Phase 3 walk-forward,0.1771,0.2833,-0.0957,0.0041,0.0249,-0.0473,yes
-Phase 2.5 fixed rules,0.0301,0.2609,-0.463,0.0004,0.0242,-0.052,yes
-Phase 2 + costs,0.0658,0.1323,-0.0759,0.0015,0.0284,-0.0637,yes
-Phase 2 raw (no costs),0.2684,0.3249,0.149,0.0073,0.0284,-0.0609,yes
-Phase 3 re-tuned on formation window,0.0836,0.1641,-0.0953,0.002,0.0287,-0.0535,yes
-Single split: dev-period winner,0.4,0.5576,0.044,0.0092,0.0235,-0.0448,partly in sample
-Best fixed combination in hindsight (2.5/0.25/3.5/40),0.4401,0.5498,0.1888,,,,no (chosen with hindsight)
+book,sharpe,cagr,ann_vol,max_dd,out_of_sample
+Phase 3 (fitted each quarter),-0.3653,-0.0099,0.0262,-0.1077,yes
+Phase 2.5,-0.5127,-0.0134,0.0257,-0.1359,yes
+Phase 2,-0.3832,-0.0109,0.0277,-0.1171,yes
+"Best grid setting held fixed, picked with hindsight (2.5/0.5/4.5/20)",-0.165,,,,no

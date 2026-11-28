@@ -1,7 +1,0 @@
-book,variant,sharpe,ann_return
-Phase 3 walk-forward,"as built (decide at close t, earn from t+1)",0.17706468920966978,0.004406159704127681
-Phase 3 walk-forward,decide on tomorrow's z (look-ahead),-4.965079110212534,-0.11674985288335121
-Phase 3 walk-forward,one extra day of delay,0.06724177790102583,0.0016310333050593743
-Phase 2.5 defaults,"as built (decide at close t, earn from t+1)",0.030087554589823956,0.000728692516381473
-Phase 2.5 defaults,decide on tomorrow's z (look-ahead),-5.003077497761338,-0.1143249248608857
-Phase 2.5 defaults,one extra day of delay,0.0002849655212833861,6.863793608738862e-06

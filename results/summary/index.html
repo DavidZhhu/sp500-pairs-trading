@@ -40,7 +40,6 @@
   .pt-legend li { display: inline-flex; align-items: center; gap: 6px; }
   .pt-sw { display: inline-block; width: 10px; height: 10px; border-radius: 3px; }
   .pt-sw-line { display: inline-block; width: 14px; height: 2px; border-radius: 1px; }
-  .pt-sw-band { display: inline-block; width: 12px; height: 10px; border-radius: 2px; background: var(--cds-chart-muted); opacity: .35; }
   .pt-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--cds-gap-md); }
   .pt-stat { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
   .pt-stat-v { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); }
@@ -62,89 +61,86 @@
 
 <div class="pt">
   <header class="pt-head" id="overview">
-    <p class="pt-eyebrow">Point-in-time S&amp;P 500 · Aug 2016 – Aug 2026 · Phases 0–3</p>
+    <p class="pt-eyebrow">Point-in-time S&amp;P 500 · Yahoo prices · Aug 2016 – Aug 2026 · Phases 0–3 of the course guide</p>
     <h1 class="pt-title">S&amp;P 500 pairs trading backtest</h1>
     <p class="pt-lede" id="verdict">
-      <span class="pt-v-miss">Traded strictly out of sample, the walk-forward strategy earned a Sharpe ratio of <b data-draw="kpi" data-source="headline" data-field="value" data-where="metric=sharpe_oos" data-fmt="f2">—</b> over <span data-draw="kpi" data-source="headline" data-field="value" data-where="metric=years" data-fmt="f1">—</span> years, short of the <b data-draw="target">—</b> target. It scored <span data-draw="kpi" data-source="headline" data-field="value" data-where="metric=sharpe_dev" data-fmt="f2">—</span> on the 2018–23 development period and <span data-draw="kpi" data-source="headline" data-field="value" data-where="metric=sharpe_holdout" data-fmt="f2">—</span> on the untouched 2023–26 holdout.</span>
-      <span class="pt-v-hit">Traded strictly out of sample, the walk-forward strategy earned a Sharpe ratio of <b data-draw="kpi" data-source="headline" data-field="value" data-where="metric=sharpe_oos" data-fmt="f2">—</b> over <span data-draw="kpi" data-source="headline" data-field="value" data-where="metric=years" data-fmt="f1">—</span> years, above the <b data-draw="target">—</b> target.</span>
+      <span class="pt-v-miss">Built exactly as the course guide describes, the Phase 3 strategy earned a Sharpe ratio of <b data-draw="kpi" data-source="headline" data-field="value" data-where="metric=phase3_sharpe" data-fmt="f2">—</b> over <span data-draw="kpi" data-source="headline" data-field="value" data-where="metric=years" data-fmt="f1">—</span> years out of sample, short of the <b data-draw="target">—</b> target. The guide's Phase 2.5 rules on their own earned <span data-draw="kpi" data-source="headline" data-field="value" data-where="metric=phase25_sharpe" data-fmt="f2">—</span>. Adding a false-discovery-rate cut, which the guide doesn't use, lifts Phase 3 to <b data-draw="kpi" data-source="headline" data-field="value" data-where="metric=fdr_phase3_sharpe" data-fmt="f2">—</b>.</span>
+      <span class="pt-v-hit">Built exactly as the course guide describes, the Phase 3 strategy earned a Sharpe ratio of <b data-draw="kpi" data-source="headline" data-field="value" data-where="metric=phase3_sharpe" data-fmt="f2">—</b> over <span data-draw="kpi" data-source="headline" data-field="value" data-where="metric=years" data-fmt="f1">—</span> years out of sample, above the <b data-draw="target">—</b> target.</span>
       <span data-draw="verdict"></span>
     </p>
   </header>
 
   <section class="pt-tiles" id="headline-figures" aria-label="Headline figures">
-    <div class="pt-tile" id="tile-oos">
-      <p class="pt-tile-label">Out-of-sample Sharpe, Aug 2018 – Aug 2026</p>
-      <span class="pt-big dash-skeleton" data-draw="kpi" data-source="headline" data-field="value" data-where="metric=sharpe_oos" data-fmt="f2">—</span>
+    <div class="pt-tile" id="tile-p3">
+      <p class="pt-tile-label">Phase 3 Sharpe, out of sample, Aug 2017 – Aug 2026</p>
+      <span class="pt-big dash-skeleton" data-draw="kpi" data-source="headline" data-field="value" data-where="metric=phase3_sharpe" data-fmt="f2">—</span>
       <span class="pt-chip" data-draw="target-chip"></span>
-      <p class="pt-tile-note">Phase 3 book: parameters re-chosen before each quarter from earlier quarters only.</p>
+      <p class="pt-tile-note">Grid settings fitted on each quarter's formation year, then traded for the next three months.</p>
     </div>
-    <div class="pt-tile" id="tile-dev">
-      <p class="pt-tile-label">Development period, Aug 2018 – Oct 2023</p>
-      <span class="pt-big dash-skeleton" data-draw="kpi" data-source="headline" data-field="value" data-where="metric=sharpe_dev" data-fmt="f2">—</span>
-      <p class="pt-tile-note">The period every design choice was compared on.</p>
+    <div class="pt-tile" id="tile-p25">
+      <p class="pt-tile-label">Phase 2.5 Sharpe</p>
+      <span class="pt-big dash-skeleton" data-draw="kpi" data-source="headline" data-field="value" data-where="metric=phase25_sharpe" data-fmt="f2">—</span>
+      <p class="pt-tile-note">Enter at |z| 2, exit at 0.5, 5-day cooldown, half-life 2–45 days, costs and borrow fee.</p>
     </div>
-    <div class="pt-tile" id="tile-holdout">
-      <p class="pt-tile-label">Holdout, Nov 2023 – Aug 2026</p>
-      <span class="pt-big dash-skeleton" data-draw="kpi" data-source="headline" data-field="value" data-where="metric=sharpe_holdout" data-fmt="f2">—</span>
-      <p class="pt-tile-note">Run once, after the design was frozen.</p>
-    </div>
-    <div class="pt-tile" id="tile-luck">
-      <p class="pt-tile-label">Chance the edge beats luck</p>
-      <span class="pt-big dash-skeleton" data-draw="kpi" data-source="headline" data-field="value" data-where="metric=dsr_81" data-fmt="p0">—</span>
-      <p class="pt-tile-note">Deflated Sharpe ratio over the 81 grid trials. Chance the true Sharpe is above zero: <span data-draw="kpi" data-source="headline" data-field="value" data-where="metric=psr" data-fmt="p0">—</span>.</p>
+    <div class="pt-tile" id="tile-p2">
+      <p class="pt-tile-label">Phase 2 Sharpe</p>
+      <span class="pt-big dash-skeleton" data-draw="kpi" data-source="headline" data-field="value" data-where="metric=phase2_sharpe" data-fmt="f2">—</span>
+      <p class="pt-tile-note">Enter at |z| 2, exit when z crosses 0, with transaction costs.</p>
     </div>
     <div class="pt-tile" id="tile-risk">
-      <p class="pt-tile-label">Return and risk, unlevered</p>
+      <p class="pt-tile-label">Phase 3 return a year, unlevered</p>
       <span class="pt-big dash-skeleton" data-draw="kpi" data-source="headline" data-field="value" data-where="metric=cagr" data-fmt="p1">—</span>
-      <p class="pt-tile-note">A year, at <span data-draw="kpi" data-source="headline" data-field="value" data-where="metric=ann_vol" data-fmt="p1">—</span> volatility. Worst drawdown <span data-draw="kpi" data-source="headline" data-field="value" data-where="metric=max_dd" data-fmt="p1">—</span>. About 40% of capital is invested on an average day.</p>
+      <p class="pt-tile-note">At <span data-draw="kpi" data-source="headline" data-field="value" data-where="metric=ann_vol" data-fmt="p1">—</span> volatility. Worst drawdown <span data-draw="kpi" data-source="headline" data-field="value" data-where="metric=max_dd" data-fmt="p1">—</span>.</p>
+    </div>
+    <div class="pt-tile" id="tile-pairs">
+      <p class="pt-tile-label">Pairs traded each quarter</p>
+      <span class="pt-big dash-skeleton" data-draw="kpi" data-source="headline" data-field="value" data-where="metric=pairs_per_quarter" data-fmt="c0">—</span>
+      <p class="pt-tile-note">Every pair with p &lt; 0.05 and a positive hedge ratio, each with an equal share of capital.</p>
     </div>
     <div class="pt-tile" id="tile-hindsight">
       <p class="pt-tile-label">Best grid setting, picked with hindsight</p>
       <span class="pt-big dash-skeleton" data-draw="kpi" data-source="headline" data-field="value" data-where="metric=best_hindsight" data-fmt="f2">—</span>
-      <p class="pt-tile-note">Not achievable: it is chosen after seeing all eight years.</p>
+      <p class="pt-tile-note">Not achievable: it is chosen after seeing the whole period.</p>
     </div>
   </section>
 
   <section class="pt-sec" id="performance">
     <h2>Performance</h2>
     <div class="pt-card" id="equity-card">
-      <h3>Cumulative return of each rule set</h3>
+      <h3>Cumulative return of each phase</h3>
       <ul class="pt-legend" aria-label="Legend">
-        <li><i class="pt-sw-line" data-sw="0"></i>Phase 3 walk-forward</li>
-        <li><i class="pt-sw-line" data-sw="1"></i>Phase 2.5 fixed rules</li>
-        <li><i class="pt-sw-line" data-sw="2"></i>Phase 2 + costs</li>
-        <li><i class="pt-sw-line" data-sw="3"></i>Phase 2 raw (no costs)</li>
-        <li><i class="pt-sw-band"></i>Holdout</li>
+        <li><i class="pt-sw-line" data-sw="0"></i>Phase 3 (fitted each quarter)</li>
+        <li><i class="pt-sw-line" data-sw="1"></i>Phase 2.5</li>
+        <li><i class="pt-sw-line" data-sw="2"></i>Phase 2</li>
       </ul>
-      <div class="pt-chart pt-tall dash-skeleton" data-draw="equity" data-source="equity" data-label="Cumulative return of four rule sets, August 2018 to August 2026, with the holdout period shaded"></div>
-      <p class="pt-cap">Weekly, in percent of capital. All four books trade the same 40 pairs a quarter; they differ only in their trading rules and costs.</p>
+      <div class="pt-chart pt-tall dash-skeleton" data-draw="equity" data-source="equity" data-series="Phase 3 (fitted each quarter)|Phase 2.5|Phase 2" data-label="Cumulative return of the Phase 2, 2.5 and 3 books, August 2017 to August 2026"></div>
+      <p class="pt-cap">Weekly, in percent of capital, out of sample: each quarter trades pairs and hedge ratios estimated on the year before it.</p>
     </div>
     <div class="pt-pair">
       <div class="pt-card" id="blocks-card">
-        <h3>Return in each three-month trading block</h3>
-        <div class="pt-chart dash-skeleton" data-draw="blocks" data-source="blocks" data-label="Return of the Phase 3 book in each of 33 three-month blocks"></div>
-        <p class="pt-cap">Phase 3 book. Shaded blocks are the holdout. The two blocks from November 2025 to May 2026 returned <span data-draw="kpi" data-source="blocks" data-field="return" data-where="block=29" data-fmt="p1">—</span> and <span data-draw="kpi" data-source="blocks" data-field="return" data-where="block=30" data-fmt="p1">—</span>, when AI-driven moves split stocks inside the same industry.</p>
+        <h3>Phase 3 return in each three-month block</h3>
+        <div class="pt-chart dash-skeleton" data-draw="blocks" data-source="blocks" data-label="Return of the Phase 3 book in each three-month block"></div>
+        <p class="pt-cap">Each block trades the grid setting that scored best on its formation year. Point at a bar to see the setting and how well it scored there.</p>
       </div>
       <div class="pt-card" id="yearly-card">
-        <h3>Sharpe ratio by calendar year</h3>
+        <h3>Phase 3 Sharpe ratio by calendar year</h3>
         <ul class="pt-legend" aria-label="Legend">
-          <li><i class="pt-sw" data-sw="0"></i>Phase 3 book</li>
+          <li><i class="pt-sw" data-sw="0"></i>Phase 3</li>
           <li><i class="pt-sw-line pt-ref"></i>Target <span data-draw="target">—</span></li>
         </ul>
         <div class="pt-chart dash-skeleton" data-draw="yearly" data-source="yearly" data-label="Sharpe ratio of the Phase 3 book in each calendar year against the target"></div>
-        <p class="pt-cap">Phase 3 book. 2018 starts in August and 2026 ends in August. 2025 returned <span data-draw="kpi" data-source="yearly" data-field="return" data-where="year=2025" data-fmt="p1">—</span>; 2026 returned <span data-draw="kpi" data-source="yearly" data-field="return" data-where="year=2026" data-fmt="p1">—</span>.</p>
+        <p class="pt-cap">2017 starts in August and 2026 ends in August.</p>
       </div>
     </div>
     <div class="pt-card" id="books-card">
-      <h3>Every book, with what is and isn't out of sample</h3>
+      <h3>All books</h3>
       <div class="pt-tablewrap">
         <table class="pt-table" data-source="books" data-row-key="book">
           <thead><tr>
             <th data-field="book">Book</th>
             <th class="pt-num" data-field="sharpe">Sharpe</th>
-            <th class="pt-num" data-field="sharpe_dev">Dev 2018–23</th>
-            <th class="pt-num" data-field="sharpe_holdout">Holdout 2023–26</th>
             <th class="pt-num" data-field="cagr">Return a year</th>
+            <th class="pt-num" data-field="ann_vol">Volatility</th>
             <th class="pt-num" data-field="max_dd">Worst drawdown</th>
             <th data-field="out_of_sample">Out of sample?</th>
           </tr></thead>
@@ -157,40 +153,40 @@
 
   <section class="pt-sec" id="phase0">
     <h2>Phase 0 · Data</h2>
-    <p class="pt-sec-intro">The universe is the S&amp;P 500 as it stood each day, including companies that were later acquired, delisted or went bankrupt, so the test is not limited to today's survivors.</p>
+    <p class="pt-sec-intro">The universe is the S&amp;P 500 as it stood each month (fja05680/sp500), with daily prices from Yahoo. Yahoo no longer carries most companies that were acquired or delisted, so those drop out and some survivorship bias remains. Each ticker has one GICS sector and industry-group code.</p>
     <div class="pt-card" id="phase0-stats">
       <div class="pt-stats">
         <div class="pt-stat"><span class="pt-stat-v" data-draw="kpi" data-source="phase0" data-field="value" data-where="metric=tickers_ever_in_index" data-fmt="c0">—</span><span class="pt-stat-l">companies in the index at some point</span></div>
-        <div class="pt-stat"><span class="pt-stat-v" data-draw="kpi" data-source="phase0" data-field="value" data-where="metric=member_months_priced_pct" data-fmt="p1">—</span><span class="pt-stat-l">of member-months with a price (Yahoo plus Tiingo for delisted names)</span></div>
-        <div class="pt-stat"><span class="pt-stat-v" data-draw="kpi" data-source="phase0" data-field="value" data-where="metric=delistings_liquidated" data-fmt="c0">—</span><span class="pt-stat-l">delistings: open pairs closed at the last traded price</span></div>
+        <div class="pt-stat"><span class="pt-stat-v" data-draw="kpi" data-source="phase0" data-field="value" data-where="metric=tickers_without_prices" data-fmt="c0">—</span><span class="pt-stat-l">of them with no Yahoo history, mostly companies acquired since 2016</span></div>
+        <div class="pt-stat"><span class="pt-stat-v" data-draw="kpi" data-source="phase0" data-field="value" data-where="metric=member_months_priced_pct" data-fmt="p1">—</span><span class="pt-stat-l">of member-months with a Yahoo price</span></div>
         <div class="pt-stat"><span class="pt-stat-v" data-draw="kpi" data-source="phase0" data-field="value" data-where="metric=spinoffs_break_pair" data-fmt="c0">—</span><span class="pt-stat-l">spinoffs: pair closed, hedge ratio re-estimated afterwards</span></div>
-        <div class="pt-stat"><span class="pt-stat-v" data-draw="kpi" data-source="phase0" data-field="value" data-where="metric=splits_checked" data-fmt="c0">—</span><span class="pt-stat-l">vendor split records checked against the price series</span></div>
-        <div class="pt-stat"><span class="pt-stat-v" data-draw="kpi" data-source="phase0" data-field="value" data-where="metric=gics_classified_pct" data-fmt="p1">—</span><span class="pt-stat-l">of member-months with a point-in-time GICS industry group (<span data-draw="kpi" data-source="phase0" data-field="value" data-where="metric=industry_groups" data-fmt="c0">—</span> groups)</span></div>
+        <div class="pt-stat"><span class="pt-stat-v" data-draw="kpi" data-source="phase0" data-field="value" data-where="metric=splits_checked" data-fmt="c0">—</span><span class="pt-stat-l">split records checked against the price series</span></div>
+        <div class="pt-stat"><span class="pt-stat-v" data-draw="kpi" data-source="phase0" data-field="value" data-where="metric=industry_groups" data-fmt="c0">—</span><span class="pt-stat-l">GICS4 industry groups used as pair buckets</span></div>
       </div>
     </div>
     <div class="pt-card" id="universe-card">
       <h3>Index members each month, and how many have prices</h3>
       <ul class="pt-legend" aria-label="Legend">
         <li><i class="pt-sw-line" data-sw="0"></i>Members that month</li>
-        <li><i class="pt-sw-line" data-sw="1"></i>Members with price data</li>
+        <li><i class="pt-sw-line" data-sw="1"></i>Members with Yahoo prices</li>
       </ul>
-      <div class="pt-chart dash-skeleton" data-draw="universe" data-source="universe" data-label="S&amp;P 500 members per month and members with price data"></div>
-      <p class="pt-cap">The gap is widest in 2016–18: companies such as SunTrust, Anadarko, Monsanto and the pre-2019 Fox that no free source still carries.</p>
+      <div class="pt-chart dash-skeleton" data-draw="universe" data-source="universe" data-label="S&amp;P 500 members per month and members with Yahoo price data"></div>
+      <p class="pt-cap">The gap is companies Yahoo no longer carries, such as Hess, Discover, Juniper Networks and Walgreens.</p>
     </div>
   </section>
 
   <section class="pt-sec" id="phase1">
     <h2>Phase 1 · Pair selection</h2>
-    <p class="pt-sec-intro">Each quarter, every pair of stocks in the same GICS industry group is tested for cointegration (Engle–Granger) over the previous two years. The 40 pairs with the lowest p-values are traded, each stock in at most one pair.</p>
+    <p class="pt-sec-intro">Each quarter, every pair of stocks in the same GICS4 industry group is tested with Engle–Granger over the previous year: regress one price series on the other, then test the residuals for stationarity (ADF). Pairs with p &lt; 0.05 and a positive hedge ratio are kept.</p>
     <div class="pt-pair">
       <div class="pt-card" id="selection-card">
-        <h3>Pairs passing p &lt; 0.05, against chance</h3>
+        <h3>Pairs passing each quarter, against chance</h3>
         <ul class="pt-legend" aria-label="Legend">
-          <li><i class="pt-sw" data-sw="0"></i>Pairs with p &lt; 0.05</li>
-          <li><i class="pt-sw-line pt-ref"></i>Expected by chance alone</li>
+          <li><i class="pt-sw" data-sw="0"></i>p &lt; 0.05 and hedge ratio &gt; 0</li>
+          <li><i class="pt-sw-line pt-ref"></i>p &lt; 0.05 expected by chance alone</li>
         </ul>
-        <div class="pt-chart dash-skeleton" data-draw="selection" data-source="selection" data-label="Pairs passing the cointegration test in each quarterly window compared with the number expected by chance"></div>
-        <p class="pt-cap">Around 6,000 pairs are tested each quarter. Only windows whose formation spans the 2020 crash and rebound find clearly more than chance.</p>
+        <div class="pt-chart dash-skeleton" data-draw="selection" data-source="selection" data-label="Pairs passing the cointegration test each quarter compared with the number expected by chance"></div>
+        <p class="pt-cap">Chance alone puts about <span data-draw="kpi" data-source="headline" data-field="value" data-where="metric=chance_per_quarter" data-fmt="c0">—</span> pairs below p = 0.05 each quarter. A false-discovery-rate cut, which the guide doesn't use, would keep about <span data-draw="kpi" data-source="headline" data-field="value" data-where="metric=bh_per_quarter" data-fmt="c0">—</span>.</p>
       </div>
       <div class="pt-card" id="pvalue-card">
         <h3>Where the p-values fall, 0 to 0.1</h3>
@@ -199,36 +195,36 @@
           <li><i class="pt-sw-line pt-ref"></i>Expected by chance alone</li>
         </ul>
         <div class="pt-chart dash-skeleton" data-draw="pvalues" data-source="pvalues" data-label="Histogram of cointegration p-values below 0.1 against the uniform chance level"></div>
-        <p class="pt-cap">Real relationships pile up in the first bins. The traded pairs come from there, but chance still supplies many of them.</p>
+        <p class="pt-cap">Bars above the line are pairs that look related beyond chance; they pile up at the smallest p-values.</p>
       </div>
     </div>
   </section>
 
   <section class="pt-sec" id="phase2">
     <h2>Phase 2 and 2.5 · Backtest and execution realism</h2>
-    <p class="pt-sec-intro">Signals come from a rolling z-score of the log-price spread. Decisions use the close of day t and earn returns from day t+1. Costs are 8 basis points per round trip plus 50 basis points a year to borrow the short leg.</p>
+    <p class="pt-sec-intro">Signals come from a rolling z-score of the spread, Y − β·X in dollars, with the mean and standard deviation taken up to the day before. Decisions use the close of day t and earn returns from day t+1. Costs are 8 basis points per round trip; Phase 2.5 adds 50 basis points a year to borrow the short leg.</p>
     <div class="pt-card" id="phase2-card">
-      <h3>Same pairs, three rule sets</h3>
+      <h3>Phase 2 against Phase 2.5</h3>
       <div class="pt-tablewrap">
         <table class="pt-table" data-source="phase2" data-row-key="book">
           <thead><tr>
             <th data-field="book">Rules</th>
             <th class="pt-num" data-field="sharpe">Sharpe</th>
-            <th class="pt-num" data-field="sharpe_dev">Dev</th>
-            <th class="pt-num" data-field="sharpe_holdout">Holdout</th>
             <th class="pt-num" data-field="gross_sharpe">Before costs</th>
+            <th class="pt-num" data-field="cagr">Return a year</th>
+            <th class="pt-num" data-field="max_dd">Worst drawdown</th>
             <th class="pt-num" data-field="trades">Trades</th>
             <th class="pt-num" data-field="win_rate">Winners</th>
             <th class="pt-num" data-field="avg_hold_days">Days held</th>
-            <th class="pt-num" data-field="avg_open_pairs">Open pairs</th>
+            <th class="pt-num" data-field="pairs_per_quarter">Pairs a quarter</th>
           </tr></thead>
           <tbody data-draw="t-phase2"></tbody>
         </table>
       </div>
-      <p class="pt-cap">Phase 2 raw: enter at |z| 2, exit at 0, no costs. Phase 2.5 adds an exit band at 0.5, a 5-day cooldown, a stop-loss at |z| 4 and the half-life filter of 2–45 days.</p>
+      <p class="pt-cap">Phase 2: enter at |z| 2, exit when z crosses 0. Phase 2.5: exit at |z| 0.5, 5-day cooldown after each trade, half-life filter of 2–45 days, borrow fee.</p>
     </div>
     <div class="pt-card" id="single-card">
-      <h3>Vectorised single-pair backtests, static hedge ratio</h3>
+      <h3>Vectorised single-pair backtests</h3>
       <div class="pt-tablewrap">
         <table class="pt-table" data-source="single_pairs" data-row-key="pair">
           <thead><tr>
@@ -242,22 +238,54 @@
           <tbody data-draw="t-single"></tbody>
         </table>
       </div>
-      <p class="pt-cap">One pair over the whole sample with the hedge ratio fixed from its first two years. KO/PEP, the textbook pair, never made the top 40.</p>
+      <p class="pt-cap">One pair over the whole sample, with the hedge ratio fixed from its first year: the most often selected pairs, plus KO/PEP.</p>
     </div>
   </section>
 
   <section class="pt-sec" id="phase3">
     <h2>Phase 3 · Grid search</h2>
-    <p class="pt-sec-intro">81 settings: entry z 1.5, 2 or 2.5; exit z 0, 0.25 or 0.5; stop-loss z 3.5, 4 or 4.5; lookback 20, 40 or 60 days. The p-value limit and the costs are never tuned.</p>
+    <p class="pt-sec-intro">81 settings: entry z 1.5, 2 or 2.5; exit z 0, 0.25 or 0.5; stop-loss z 3.5, 4 or 4.5; lookback 20, 40 or 60 days. Each quarter the setting is fitted on the formation year only. The p-value limit and the costs are never tuned.</p>
     <div class="pt-card" id="grid-card">
-      <h3>Does a setting that did well in 2018–23 keep doing well?</h3>
+      <h3>Each setting held fixed for the whole period</h3>
       <ul class="pt-legend" aria-label="Legend">
         <li><i class="pt-sw" data-sw="0"></i>20-day lookback</li>
         <li><i class="pt-sw" data-sw="1"></i>40-day lookback</li>
         <li><i class="pt-sw" data-sw="2"></i>60-day lookback</li>
+        <li><i class="pt-sw-line pt-ref"></i>Target <span data-draw="target">—</span></li>
       </ul>
-      <div class="pt-chart pt-tall dash-skeleton" data-draw="grid" data-source="grid" data-label="Development-period Sharpe against holdout Sharpe for the 81 grid settings, coloured by lookback"></div>
-      <p class="pt-cap">Each dot is one setting. The ranking carries over (40-day lookbacks lead in both periods), but almost every setting does worse in the holdout. The ringed dot is the development-period winner.</p>
+      <div class="pt-chart pt-tall dash-skeleton" data-draw="grid" data-source="grid" data-label="Sharpe ratio of each of the 81 grid settings held fixed, sorted, coloured by lookback"></div>
+      <p class="pt-cap">Sorted from worst to best. Picking the best one needs hindsight; the Phase 3 book instead picks a setting each quarter from its formation year. Point at a dot to see how often it was picked.</p>
+    </div>
+  </section>
+
+  <section class="pt-sec" id="fdr">
+    <h2>Comparison · False-discovery-rate cut (not in the guide)</h2>
+    <p class="pt-sec-intro">The guide trades every pair with p &lt; 0.05, and chance alone supplies most of them. These books rerun Phase 2, 2.5 and 3 on only the pairs that also pass a Benjamini–Hochberg cut at a 5% false discovery rate within each quarter. Everything else is unchanged; quarters with no surviving pair sit in cash.</p>
+    <div class="pt-card" id="fdr-card">
+      <h3>The same books with the cut</h3>
+      <div class="pt-tablewrap">
+        <table class="pt-table" data-source="fdr" data-row-key="book">
+          <thead><tr>
+            <th data-field="book">Book</th>
+            <th class="pt-num" data-field="sharpe">Sharpe</th>
+            <th class="pt-num" data-field="gross_sharpe">Before costs</th>
+            <th class="pt-num" data-field="cagr">Return a year</th>
+            <th class="pt-num" data-field="ann_vol">Volatility</th>
+            <th class="pt-num" data-field="max_dd">Worst drawdown</th>
+            <th class="pt-num" data-field="trades">Trades</th>
+            <th class="pt-num" data-field="pairs_per_quarter">Pairs a quarter</th>
+            <th class="pt-num" data-field="quarters_in_cash">Quarters in cash</th>
+          </tr></thead>
+          <tbody data-draw="t-fdr"></tbody>
+        </table>
+      </div>
+      <ul class="pt-legend" aria-label="Legend">
+        <li><i class="pt-sw-line" data-sw="0"></i>Phase 3 + FDR</li>
+        <li><i class="pt-sw-line" data-sw="1"></i>Phase 2.5 + FDR</li>
+        <li><i class="pt-sw-line" data-sw="2"></i>Phase 2 + FDR</li>
+      </ul>
+      <div class="pt-chart pt-tall dash-skeleton" data-draw="equity" data-source="fdr_equity" data-series="Phase 3 + FDR|Phase 2.5 + FDR|Phase 2 + FDR" data-label="Cumulative return of the Phase 2, 2.5 and 3 books with a false-discovery-rate cut, August 2017 to August 2026"></div>
+      <p class="pt-cap">Phase 3 with the cut reaches <span data-draw="kpi" data-source="headline" data-field="value" data-where="metric=fdr_phase3_sharpe" data-fmt="f2">—</span>, but on about <span data-draw="kpi" data-source="headline" data-field="value" data-where="metric=bh_per_quarter" data-fmt="c0">—</span> pairs a quarter, with <span data-draw="kpi" data-source="headline" data-field="value" data-where="metric=fdr_quarters_in_cash" data-fmt="c0">—</span> of 37 quarters in cash. Over nine years that Sharpe is only <span data-draw="kpi" data-source="headline" data-field="value" data-where="metric=fdr_tstat" data-fmt="f1">—</span> standard errors from zero, so it isn't statistically significant, and most of the gain comes from 2024–26.</p>
     </div>
   </section>
 
@@ -277,35 +305,15 @@
     </div>
   </section>
 
-  <section class="pt-sec" id="tried">
-    <h2>Designs compared before the holdout</h2>
-    <p class="pt-sec-intro">Each design was scored on the development period by the median Sharpe across all 81 grid settings, so a lucky setting couldn't carry it.</p>
-    <div class="pt-card" id="variants-card">
-      <div class="pt-tablewrap">
-        <table class="pt-table" data-source="variants" data-row-key="variant">
-          <thead><tr>
-            <th data-field="variant">Design</th>
-            <th class="pt-num" data-field="grid_median_sharpe_dev">Median over grid</th>
-            <th class="pt-num" data-field="phase25_sharpe_dev">Phase 2.5 rules</th>
-            <th data-field="kept">Kept</th>
-            <th data-field="why">Why</th>
-          </tr></thead>
-          <tbody data-draw="t-variants"></tbody>
-        </table>
-      </div>
-      <p class="pt-cap">After the holdout failed, two more fixes were tried and rejected: a stop-loss frozen at entry and an average over all 81 settings. Neither helped.</p>
-    </div>
-  </section>
-
   <details class="pt-foot" id="definitions">
     <summary>Definitions and method</summary>
     <dl>
       <dt>Sharpe ratio</dt><dd>Mean daily return divided by its standard deviation, times the square root of 252. Days with no open pairs count as zero.</dd>
-      <dt>Out of sample</dt><dd>Every trading quarter uses pairs and hedge ratios estimated on the two years before it, and parameters chosen from earlier quarters only.</dd>
-      <dt>Development and holdout</dt><dd>All design choices were compared on Aug 2018 – Oct 2023. Nov 2023 – Aug 2026 was run once, after the design was written down.</dd>
-      <dt>Deflated Sharpe ratio</dt><dd>The probability that the Sharpe ratio beats the best result 81 tries would produce by luck alone, allowing for skew and fat tails (Bailey and López de Prado).</dd>
-      <dt>Costs</dt><dd>8 bps per round trip on gross notional plus 50 bps a year on the short leg, fixed and never tuned.</dd>
-      <dt>Capital</dt><dd>Each of the 40 pairs gets 1/40 of capital, so returns are small and unlevered. Leverage scales return and risk together and leaves the Sharpe ratio unchanged.</dd>
+      <dt>Out of sample</dt><dd>Every quarter uses pairs and hedge ratios estimated on the year before it; Phase 3 also fits its setting on that year only.</dd>
+      <dt>Engle–Granger</dt><dd>One regression per pair, with the first ticker alphabetically as Y, then an ADF test on the residuals (statsmodels coint, AIC lag choice).</dd>
+      <dt>Costs</dt><dd>8 bps per round trip on gross notional, plus 50 bps a year on the short leg in Phase 2.5 and 3. Fixed, never tuned.</dd>
+      <dt>Capital</dt><dd>Each pair traded in a quarter gets an equal share of capital. Leverage would scale return and risk together and leave the Sharpe ratio unchanged.</dd>
+      <dt>Forced exits</dt><dd>End of each three-month block, the day before a spinoff, a delisting, or a missing price.</dd>
     </dl>
   </details>
 </div>
@@ -313,8 +321,7 @@
 <script>
 (function () {
   const TARGET = 0.35;                                   // the Sharpe ratio the person asked for
-  const HOLDOUT = new Date(Date.UTC(2023, 10, 2));       // first day of the holdout (protocol)
-  const BOOKS = ['Phase 3 walk-forward', 'Phase 2.5 fixed rules', 'Phase 2 + costs', 'Phase 2 raw (no costs)'];
+  const BOOKS = ['Phase 3 (fitted each quarter)', 'Phase 2.5', 'Phase 2'];
   const F = { f2: d3.format('.2f'), f1: d3.format('.1f'), p1: d3.format('.1%'), p0: d3.format('.0%'), c0: d3.format(',.0f') };
   const parseDay = d3.utcParse('%Y-%m-%d');
   const monYear = d3.utcFormat('%b %Y');
@@ -366,14 +373,14 @@
   dash.draw('target', (el) => { el.textContent = F.f2(TARGET); });
 
   dash.draw('verdict', () => {
-    const c = cell('headline', 'metric=sharpe_oos', 'value');
+    const c = cell('headline', 'metric=phase3_sharpe', 'value');
     const met = c.st === 'ok' && c.v >= TARGET;
     document.querySelectorAll('.pt-v-miss').forEach((s) => { s.hidden = c.st === 'ok' && met; });
     document.querySelectorAll('.pt-v-hit').forEach((s) => { s.hidden = !(c.st === 'ok' && met); });
   });
 
   dash.draw('target-chip', (el) => {
-    const c = cell('headline', 'metric=sharpe_oos', 'value');
+    const c = cell('headline', 'metric=phase3_sharpe', 'value');
     if (c.st !== 'ok') { el.textContent = ''; el.className = 'pt-chip'; return; }
     const met = c.v >= TARGET;
     el.className = 'pt-chip ' + (met ? 'pt-ok' : 'pt-bad');
@@ -417,6 +424,11 @@
     }
   }
 
+  function refLine(g, y, iw, v) {
+    g.append('line').attr('x1', 0).attr('x2', iw).attr('y1', y(v)).attr('y2', y(v))
+      .style('stroke', 'var(--cds-chart-reference)').style('stroke-width', 1.5).style('stroke-dasharray', '4 3');
+  }
+
   function showTip(fr, html, x, y) {
     const t = fr.tip.node();
     t.replaceChildren(...html);
@@ -442,7 +454,7 @@
   // Bar with a 4px rounded data end and a square base.
   function barPath(x, w, y0, y1) {
     const r = Math.min(4, w / 2, Math.abs(y1 - y0));
-    if (y1 <= y0) {   // upward bar, data end on top
+    if (y1 <= y0) {
       return `M${x},${y0}V${y1 + r}Q${x},${y1} ${x + r},${y1}H${x + w - r}Q${x + w},${y1} ${x + w},${y1 + r}V${y0}Z`;
     }
     return `M${x},${y0}V${y1 - r}Q${x},${y1} ${x + r},${y1}H${x + w - r}Q${x + w},${y1} ${x + w},${y1 - r}V${y0}Z`;
@@ -454,12 +466,13 @@
   }
 
   // ---------------------------------------------------------------- equity curves
-  let equityDrawn = false;
+  const drawnOnce = new WeakSet();
   dash.draw('equity', (el) => {
-    const d = get('equity');
+    const d = get(el.dataset.source);
     if (d.status !== 'ok') { idle(el, d.status); return; }
     const by = d3.group(d.data, (r) => r.book);
-    const series = BOOKS.map((b, i) => ({ b, i, pts: (by.get(b) || []).map((r) => ({ d: parseDay(r.date), v: +r.cum_return })) }));
+    const names = (el.dataset.series || '').split('|');
+    const series = names.map((b, i) => ({ b, i, pts: (by.get(b) || []).map((r) => ({ d: parseDay(r.date), v: +r.cum_return })) }));
     const all = series.flatMap((s) => s.pts);
     if (!all.length) { idle(el, 'ok'); return; }
     const fr = frame(el, 300);
@@ -470,9 +483,6 @@
     const iw = fr.w - ax.left - m.r;
     const x = d3.scaleUtc().domain(d3.extent(all, (p) => p.d)).range([0, iw]);
     const g = fr.svg.append('g').attr('transform', `translate(${ax.left},${m.t})`);
-    g.append('rect').attr('x', x(HOLDOUT)).attr('y', 0).attr('width', Math.max(0, iw - x(HOLDOUT))).attr('height', ih)
-      .style('fill', 'var(--cds-chart-muted)').style('fill-opacity', 0.14);
-    g.append('text').attr('x', x(HOLDOUT) + 6).attr('y', 12).text('Holdout');
     grid(g, y, iw, 5);
     zeroLine(g, y, iw);
     g.append('g').attr('transform', `translate(0,${ih})`)
@@ -482,7 +492,7 @@
     const paths = g.append('g').selectAll('path').data(series.slice().reverse()).join('path')
       .attr('d', (s) => line(s.pts)).style('fill', 'none').style('stroke', (s) => col(s.i))
       .style('stroke-width', 2).style('stroke-linejoin', 'round').style('stroke-linecap', 'round');
-    if (!equityDrawn) { animateIn(paths); equityDrawn = true; }
+    if (!drawnOnce.has(el)) { animateIn(paths); drawnOnce.add(el); }
     const p0 = series[0].pts[series[0].pts.length - 1];
     if (p0) {
       g.append('circle').attr('cx', x(p0.d)).attr('cy', y(p0.v)).attr('r', 4).style('fill', col(0))
@@ -496,8 +506,7 @@
     g.append('rect').attr('width', iw).attr('height', ih).style('fill', 'transparent')
       .on('pointermove', (ev) => {
         const [mx, my] = d3.pointer(ev);
-        const dt = x.invert(mx);
-        const k = bis(series[0].pts, dt);
+        const k = bis(series[0].pts, x.invert(mx));
         const pd = series[0].pts[k];
         if (!pd) return;
         cross.attr('x1', x(pd.d)).attr('x2', x(pd.d)).attr('hidden', null);
@@ -513,7 +522,7 @@
   // ---------------------------------------------------------------- bars: blocks, years, p-values, selection
   function bars(el, cfg) {
     const fr = frame(el, cfg.height || 260);
-    const m = { t: 16, r: cfg.mr || 12, b: 26 };
+    const m = { t: 16, r: 12, b: 26 };
     const ih = fr.h - m.t - m.b;
     const vals = cfg.rows.map(cfg.value).concat(cfg.extra || []);
     const y = d3.scaleLinear().domain([Math.min(0, d3.min(vals)), Math.max(0, d3.max(vals))]).nice().range([ih, 0]);
@@ -522,7 +531,6 @@
     const x = d3.scaleBand().domain(cfg.rows.map(cfg.key)).range([0, iw]).paddingInner(0.2).paddingOuter(0.1);
     const bw = Math.min(24, x.bandwidth());
     const g = fr.svg.append('g').attr('transform', `translate(${ax.left},${m.t})`);
-    if (cfg.band) cfg.band(g, x, ih, iw);
     grid(g, y, iw, 5);
     const xa = g.append('g').attr('transform', `translate(0,${ih})`)
       .call(d3.axisBottom(x).tickValues(cfg.ticks ? cfg.ticks(x.domain(), iw) : x.domain()).tickFormat(cfg.xfmt || ((v) => v)).tickSize(0).tickPadding(8));
@@ -530,7 +538,7 @@
     const off = (x.bandwidth() - bw) / 2;
     const marks = g.append('g').selectAll('path').data(cfg.rows).join('path')
       .attr('d', (r) => barPath(x(cfg.key(r)) + off, bw, y(0), y(cfg.value(r))))
-      .style('fill', cfg.fill || col(0));
+      .style('fill', col(0));
     zeroLine(g, y, iw);
     if (cfg.after) cfg.after(g, x, y, iw, ih, bw, off);
     g.append('g').selectAll('rect').data(cfg.rows).join('rect')
@@ -541,28 +549,31 @@
         showTip(fr, cfg.tip(r), mx, my);
       })
       .on('pointerleave', () => { marks.style('opacity', 1); hideTip(fr); });
-    return { g, x, y };
+  }
+
+  function yearTicks(rows, keyOf, dateOf) {
+    return (dom) => {
+      let last = null;
+      return dom.filter((k) => {
+        const yv = dateOf(rows.find((q) => keyOf(q) === k)).getUTCFullYear();
+        const keep = yv !== last && yv % 2 === 0;
+        if (yv !== last) last = yv;
+        return keep;
+      });
+    };
   }
 
   dash.draw('blocks', (el) => {
     const d = get('blocks');
     if (d.status !== 'ok') { idle(el, d.status); return; }
     const rows = d.data.map((r) => ({ ...r, ret: +r.return, s: parseDay(r.start), e: parseDay(r.end) }));
-    let lastYear = null;
     bars(el, {
       rows, key: (r) => r.block, value: (r) => r.ret, yfmt: d3.format('.1%'),
-      ticks: (dom) => dom.filter((b) => { const r = rows.find((q) => q.block === b); const yv = r.s.getUTCFullYear(); const keep = yv !== lastYear && yv % 2 === 0; if (yv !== lastYear) lastYear = yv; return keep; }),
+      ticks: yearTicks(rows, (r) => r.block, (r) => r.s),
       xfmt: (b) => String(rows.find((q) => q.block === b).s.getUTCFullYear()),
-      band: (g, x, ih, iw) => {
-        const first = rows.find((r) => r.period === 'holdout');
-        if (!first) return;
-        const x0 = x(first.block) - x.step() * x.paddingInner() / 2;
-        g.append('rect').attr('x', x0).attr('y', 0).attr('width', iw - x0).attr('height', ih)
-          .style('fill', 'var(--cds-chart-muted)').style('fill-opacity', 0.14);
-        g.append('text').attr('x', x0 + 6).attr('y', -4).text('Holdout');
-      },
       tip: (r) => [tipHead(dayFmt(r.s) + ' – ' + dayFmt(r.e)), tipRow(null, 'Return', d3.format('+.2%')(r.ret)),
-        tipRow(null, 'Settings', r.params), tipRow(null, 'Period', r.period)],
+        tipRow(null, 'Setting (entry/exit/stop/lookback)', r.params || '—'),
+        tipRow(null, 'Its Sharpe on the formation year', r.in_sample_sharpe === '' || r.in_sample_sharpe == null ? '—' : F.f2(+r.in_sample_sharpe))],
     });
   });
 
@@ -571,13 +582,12 @@
     if (d.status !== 'ok') { idle(el, d.status); return; }
     const rows = d.data.map((r) => ({ year: r.year, s: +r.sharpe, ret: +r.return, months: +r.months }));
     bars(el, {
-      // extra room below the lowest bar keeps its value label clear of the year labels
       rows, key: (r) => r.year, value: (r) => r.s, yfmt: d3.format('.1f'),
+      // extra room below the lowest bar keeps its value label clear of the year labels
       extra: [TARGET, 1.25 * d3.min(rows, (r) => r.s), 1.15 * d3.max(rows, (r) => r.s)],
       ticks: (dom, iw) => (iw / dom.length < 34 ? dom.filter((_, i) => i % 2 === 0) : dom),
       after: (g, x, y, iw, ih, bw, off) => {
-        g.append('line').attr('x1', 0).attr('x2', iw).attr('y1', y(TARGET)).attr('y2', y(TARGET))
-          .style('stroke', 'var(--cds-chart-reference)').style('stroke-width', 1.5).style('stroke-dasharray', '4 3');
+        refLine(g, y, iw, TARGET);
         const labs = g.append('g').selectAll('text').data(rows).join('text')
           .attr('x', (r) => x(r.year) + off + bw / 2).attr('text-anchor', 'middle')
           .attr('y', (r) => (r.s >= 0 ? y(r.s) - 5 : y(r.s) + 13)).text((r) => F.f2(r.s));
@@ -597,11 +607,7 @@
     bars(el, {
       rows, key: (r) => r.a, value: (r) => r.n, yfmt: d3.format(',.0f'), extra: rows.map((r) => r.e),
       ticks: (dom) => dom.filter((_, i) => i % 4 === 0), xfmt: (v) => d3.format('.2f')(v),
-      after: (g, x, y, iw) => {
-        const e = rows[0].e;
-        g.append('line').attr('x1', 0).attr('x2', iw).attr('y1', y(e)).attr('y2', y(e))
-          .style('stroke', 'var(--cds-chart-reference)').style('stroke-width', 1.5).style('stroke-dasharray', '4 3');
-      },
+      after: (g, x, y, iw) => refLine(g, y, iw, rows[0].e),
       tip: (r) => [tipHead('p from ' + d3.format('.3f')(r.a) + ' to ' + d3.format('.3f')(r.b)),
         tipRow(null, 'Pair-quarters', d3.format(',')(r.n)), tipRow(null, 'Expected by chance', d3.format(',.0f')(r.e))],
     });
@@ -610,12 +616,11 @@
   dash.draw('selection', (el) => {
     const d = get('selection');
     if (d.status !== 'ok') { idle(el, d.status); return; }
-    const rows = d.data.map((r) => ({ w: r.window, s: parseDay(r.trade_start), n: +r.p_below_05, e: +r.expected_by_chance,
-      tested: +r.pairs_tested, p40: +r.p_40th }));
-    let lastYear = null;
+    const rows = d.data.map((r) => ({ w: r.window, s: parseDay(r.trade_start), n: +r.passing, e: +r.expected_by_chance,
+      tested: +r.pairs_tested, bh: +r.bh_fdr_5pct }));
     bars(el, {
       rows, key: (r) => r.w, value: (r) => r.n, yfmt: d3.format(',.0f'), extra: rows.map((r) => r.e),
-      ticks: (dom) => dom.filter((w) => { const yv = rows.find((q) => q.w === w).s.getUTCFullYear(); const keep = yv !== lastYear && yv % 2 === 0; if (yv !== lastYear) lastYear = yv; return keep; }),
+      ticks: yearTicks(rows, (r) => r.w, (r) => r.s),
       xfmt: (w) => String(rows.find((q) => q.w === w).s.getUTCFullYear()),
       after: (g, x, y) => {
         const ln = d3.line().x((r) => x(r.w) + x.bandwidth() / 2).y((r) => y(r.e));
@@ -623,8 +628,8 @@
           .style('stroke-width', 1.5).style('stroke-dasharray', '4 3');
       },
       tip: (r) => [tipHead('Trading from ' + dayFmt(r.s)), tipRow(null, 'Pairs tested', d3.format(',')(r.tested)),
-        tipRow(null, 'p < 0.05', d3.format(',')(r.n)), tipRow(null, 'Expected by chance', d3.format(',.0f')(r.e)),
-        tipRow(null, 'p-value of the 40th pair', d3.format('.4f')(r.p40))],
+        tipRow(null, 'Passing', d3.format(',')(r.n)), tipRow(null, 'p < 0.05 by chance', d3.format(',.0f')(r.e)),
+        tipRow(null, 'FDR cut would keep', d3.format(',')(r.bh))],
     });
   });
 
@@ -657,51 +662,44 @@
         const r = rows[bis(rows, x.invert(mx))];
         cross.attr('x1', x(r.d)).attr('x2', x(r.d)).attr('hidden', null);
         showTip(fr, [tipHead(monYear(r.d)), tipRow(col(0), 'Members', d3.format(',')(r.a), true),
-          tipRow(col(1), 'With prices', d3.format(',')(r.b), true), tipRow(null, 'Missing', d3.format(',')(r.a - r.b))], mx + ax.left, my + m.t);
+          tipRow(col(1), 'With Yahoo prices', d3.format(',')(r.b), true), tipRow(null, 'Missing', d3.format(',')(r.a - r.b))], mx + ax.left, my + m.t);
       })
       .on('pointerleave', () => { cross.attr('hidden', ''); hideTip(fr); });
   });
 
-  // ---------------------------------------------------------------- grid scatter
+  // ---------------------------------------------------------------- grid: each setting held fixed, sorted
   dash.draw('grid', (el) => {
     const d = get('grid');
     if (d.status !== 'ok') { idle(el, d.status); return; }
-    const rows = d.data.map((r) => ({ c: r.combo, L: +r.lookback, dev: +r.sharpe_dev, ho: +r.sharpe_holdout, full: +r.sharpe_full }));
     const Ls = [20, 40, 60];
-    const fr = frame(el, 320);
-    const m = { t: 14, r: 16, b: 40 };
+    const rows = d.data.map((r) => ({ c: r.combo, L: +r.lookback, s: +r.sharpe_fixed, n: +r.times_chosen }))
+      .sort((a, b) => a.s - b.s).map((r, i) => ({ ...r, rank: i + 1 }));
+    const fr = frame(el, 300);
+    const m = { t: 14, r: 16, b: 30 };
     const ih = fr.h - m.t - m.b;
-    const y = d3.scaleLinear().domain(d3.extent(rows.map((r) => r.ho).concat([0]))).nice().range([ih, 0]);
+    const y = d3.scaleLinear().domain(d3.extent(rows.map((r) => r.s).concat([0, TARGET]))).nice().range([ih, 0]);
     const ax = yAxis(fr.svg, y, d3.format('.1f'), 5, m.t);
     const iw = fr.w - ax.left - m.r;
-    const x = d3.scaleLinear().domain(d3.extent(rows.map((r) => r.dev).concat([0]))).nice().range([0, iw]);
+    const x = d3.scaleLinear().domain([0.5, rows.length + 0.5]).range([0, iw]);
     const g = fr.svg.append('g').attr('transform', `translate(${ax.left},${m.t})`);
     grid(g, y, iw, 5);
-    g.append('line').attr('x1', x(0)).attr('x2', x(0)).attr('y1', 0).attr('y2', ih).style('stroke', 'var(--cds-chart-axis)');
     zeroLine(g, y, iw);
-    g.append('g').attr('transform', `translate(0,${ih})`).call(d3.axisBottom(x).ticks(Math.max(3, Math.floor(iw / 70))).tickFormat(d3.format('.1f')).tickSizeOuter(0))
-      .call((a) => a.select('.domain').style('stroke', 'var(--cds-chart-axis)'));
-    g.append('text').attr('x', iw).attr('y', ih + 34).attr('text-anchor', 'end').text('Sharpe, development period →');
-    g.append('text').attr('x', 4).attr('y', 10).text('↑ Sharpe, holdout');
-    const best = rows.reduce((a, b) => (b.dev > a.dev ? b : a), rows[0]);
+    refLine(g, y, iw, TARGET);
+    g.append('text').attr('x', iw).attr('y', ih + 24).attr('text-anchor', 'end').text('81 settings, worst to best →');
     const dots = g.append('g').selectAll('circle').data(rows).join('circle')
-      .attr('cx', (r) => x(r.dev)).attr('cy', (r) => y(r.ho)).attr('r', 5)
+      .attr('cx', (r) => x(r.rank)).attr('cy', (r) => y(r.s)).attr('r', 4.5)
       .style('fill', (r) => col(Ls.indexOf(r.L))).style('stroke', 'var(--color-panel)').style('stroke-width', 2);
-    g.append('circle').attr('cx', x(best.dev)).attr('cy', y(best.ho)).attr('r', 10).style('fill', 'none')
-      .style('stroke', 'var(--color-fg)').style('stroke-width', 1.5);
-    g.append('text').attr('class', 'pt-strong').attr('x', x(best.dev) - 14).attr('y', y(best.ho) + 4).attr('text-anchor', 'end')
-      .text('Dev winner ' + best.c);
-    const vor = d3.Delaunay.from(rows, (r) => x(r.dev), (r) => y(r.ho));
+    const vor = d3.Delaunay.from(rows, (r) => x(r.rank), (r) => y(r.s));
     g.append('rect').attr('width', iw).attr('height', ih).style('fill', 'transparent')
       .on('pointermove', (ev) => {
         const [mx, my] = d3.pointer(ev);
         const r = rows[vor.find(mx, my)];
-        dots.attr('r', (q) => (q === r ? 7 : 5));
+        dots.attr('r', (q) => (q === r ? 6.5 : 4.5));
         showTip(fr, [tipHead('Entry / exit / stop / lookback'), tipRow(col(Ls.indexOf(r.L)), r.c),
-          tipRow(null, 'Development', F.f2(r.dev)), tipRow(null, 'Holdout', F.f2(r.ho)), tipRow(null, 'Whole period', F.f2(r.full))],
-          x(r.dev) + ax.left, y(r.ho) + m.t);
+          tipRow(null, 'Sharpe held fixed', F.f2(r.s)), tipRow(null, 'Quarters it was picked', String(r.n))],
+          x(r.rank) + ax.left, y(r.s) + m.t);
       })
-      .on('pointerleave', () => { dots.attr('r', 5); hideTip(fr); });
+      .on('pointerleave', () => { dots.attr('r', 4.5); hideTip(fr); });
   });
 
   // ---------------------------------------------------------------- tables
@@ -734,18 +732,23 @@
   const s2 = (v) => F.f2(v);
   const pc = (v) => d3.format('.1%')(v);
   dash.draw('t-books', (el) => table(el, 'books', 'book', [
-    { f: 'book' }, { f: 'sharpe', fmt: s2, num: 1 }, { f: 'sharpe_dev', fmt: s2, num: 1 }, { f: 'sharpe_holdout', fmt: s2, num: 1 },
-    { f: 'cagr', fmt: pc, num: 1 }, { f: 'max_dd', fmt: pc, num: 1 }, { f: 'out_of_sample' },
+    { f: 'book' }, { f: 'sharpe', fmt: s2, num: 1 }, { f: 'cagr', fmt: pc, num: 1 }, { f: 'ann_vol', fmt: pc, num: 1 },
+    { f: 'max_dd', fmt: pc, num: 1 }, { f: 'out_of_sample' },
   ], (r) => r.book === BOOKS[0]));
   dash.draw('t-phase2', (el) => table(el, 'phase2', 'book', [
-    { f: 'book' }, { f: 'sharpe', fmt: s2, num: 1 }, { f: 'sharpe_dev', fmt: s2, num: 1 }, { f: 'sharpe_holdout', fmt: s2, num: 1 },
-    { f: 'gross_sharpe', fmt: s2, num: 1 }, { f: 'trades', fmt: d3.format(',.0f'), num: 1 }, { f: 'win_rate', fmt: d3.format('.0%'), num: 1 },
-    { f: 'avg_hold_days', fmt: d3.format('.1f'), num: 1 }, { f: 'avg_open_pairs', fmt: d3.format('.1f'), num: 1 },
+    { f: 'book' }, { f: 'sharpe', fmt: s2, num: 1 }, { f: 'gross_sharpe', fmt: s2, num: 1 }, { f: 'cagr', fmt: pc, num: 1 },
+    { f: 'max_dd', fmt: pc, num: 1 }, { f: 'trades', fmt: d3.format(',.0f'), num: 1 }, { f: 'win_rate', fmt: d3.format('.0%'), num: 1 },
+    { f: 'avg_hold_days', fmt: d3.format('.1f'), num: 1 }, { f: 'pairs_per_quarter', fmt: d3.format(',.0f'), num: 1 },
   ]));
   dash.draw('t-single', (el) => table(el, 'single_pairs', 'pair', [
     { f: 'pair' }, { f: 'times_selected', fmt: d3.format(',.0f'), num: 1 }, { f: 'beta', fmt: s2, num: 1 },
     { f: 'round_trips', fmt: d3.format(',.0f'), num: 1 }, { f: 'sharpe', fmt: s2, num: 1 }, { f: 'max_dd', fmt: pc, num: 1 },
   ]));
+  dash.draw('t-fdr', (el) => table(el, 'fdr', 'book', [
+    { f: 'book' }, { f: 'sharpe', fmt: s2, num: 1 }, { f: 'gross_sharpe', fmt: s2, num: 1 }, { f: 'cagr', fmt: pc, num: 1 },
+    { f: 'ann_vol', fmt: pc, num: 1 }, { f: 'max_dd', fmt: pc, num: 1 }, { f: 'trades', fmt: d3.format(',.0f'), num: 1 },
+    { f: 'pairs_per_quarter', fmt: d3.format('.1f'), num: 1 }, { f: 'quarters_in_cash', fmt: d3.format(',.0f'), num: 1 },
+  ], (r) => r.book === 'Phase 3 + FDR'));
   const chip = (v) => {
     const s = document.createElement('span');
     const map = { pass: ['pt-ok', 'Pass'], warn: ['pt-warn', 'Caution'], fail: ['pt-bad', 'Problem'] };
@@ -753,9 +756,5 @@
     s.className = 'pt-chip ' + cls; s.textContent = txt; return s;
   };
   dash.draw('t-checks', (el) => table(el, 'checks', 'check', [{ f: 'check' }, { f: 'result' }, { f: 'status', render: chip }]));
-  dash.draw('t-variants', (el) => table(el, 'variants', 'variant', [
-    { f: 'variant' }, { f: 'grid_median_sharpe_dev', fmt: s2, num: 1 }, { f: 'phase25_sharpe_dev', fmt: s2, num: 1 },
-    { f: 'kept' }, { f: 'why' },
-  ], (r) => r.kept === 'chosen'));
 })();
 </script>

@@ -1,45 +1,23 @@
 {
-  "shift_unit_test_passed": true,
-  "hedge_ratio": {
-    "pairs_reselected_next_window": 226,
-    "share_reselected": 0.1712121212121212,
-    "median_abs_rel_change": 0.05940762207972121,
-    "share_change_over_25pct": 0.04424778761061947
+  "lookahead": {
+    "zscore_uses_only_past_data": true,
+    "no_same_day_return": true
   },
-  "aic_vs_bic": {
+  "hedge_ratio": {
+    "pairs_reselected_next_quarter": 2486,
+    "share_reselected": 0.2221229449606862,
+    "median_abs_rel_change": 0.12465012664723699,
+    "share_change_over_25pct": 0.2843925985518906
+  },
+  "coint_defaults": {
     "sample": 1500,
-    "agree_at_0.05": 0.9786666666666667,
-    "pass_rate_aic": 0.06,
+    "agree_at_0.05": 0.9733333333333334,
+    "pass_rate_aic": 0.064,
     "pass_rate_bic": 0.06533333333333333,
     "aic_matches_stored": 1.0,
-    "maxlag_default_504": 18
-  },
-  "multiple_testing": {
-    "tests": 200030,
-    "p_below_0.05": 12390,
-    "expected_by_chance": 10001.5,
-    "p_below_0.001": 639,
-    "expected_0.001": 200.03,
-    "pass_all_filters": 9836,
-    "median_p_of_40th_pair": 0.013396417251690449,
-    "median_expected_false_among_40": 80.00149424840163
-  },
-  "synthetic": {
-    "mean-reverting OU (half-life 10d)": 9.711339638567507,
-    "random walk (no cointegration)": -0.8144969367558836
-  },
-  "primary_book": {
-    "sharpe": 0.17706468920966978,
-    "psr_vs_0": 0.6941400936847602,
-    "deflated_81_grid": {
-      "trials": 81,
-      "luck_benchmark_sharpe_annual": 0.6007055909563906,
-      "dsr": 0.11227458927101497
-    },
-    "deflated_1620_dev_trials": {
-      "trials": 1620,
-      "luck_benchmark_sharpe_annual": 0.8292716351915113,
-      "dsr": 0.030756669121481776
-    }
+    "median_lag_aic": 0.0,
+    "median_lag_bic": 0.0,
+    "maxlag_default": 16,
+    "observations": 252
   }
 }

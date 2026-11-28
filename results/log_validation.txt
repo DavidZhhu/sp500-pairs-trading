@@ -1,0 +1,23 @@
+{
+  "lookahead": {
+    "zscore_uses_only_past_data": true,
+    "no_same_day_return": true
+  },
+  "hedge_ratio": {
+    "pairs_reselected_next_quarter": 2486,
+    "share_reselected": 0.2221229449606862,
+    "median_abs_rel_change": 0.12465012664723699,
+    "share_change_over_25pct": 0.2843925985518906
+  },
+  "coint_defaults": {
+    "sample": 1500,
+    "agree_at_0.05": 0.9733333333333334,
+    "pass_rate_aic": 0.064,
+    "pass_rate_bic": 0.06533333333333333,
+    "aic_matches_stored": 1.0,
+    "median_lag_aic": 0.0,
+    "median_lag_bic": 0.0,
+    "maxlag_default": 16,
+    "observations": 252
+  }
+}

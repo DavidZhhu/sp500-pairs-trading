@@ -1,11 +1,5 @@
 check,result,status
-Rolling z-score uses only past data (.shift(1) unit test),Passed,pass
-Execution one day later than the signal,"Sharpe 0.18 as built, 0.07 with one day of delay",warn
-Deliberate look-ahead (decide on tomorrow's z),"Sharpe −4.97: timing drives the result, as it should",pass
-Engine on synthetic mean-reverting spreads,Sharpe 9.7,pass
-Engine on synthetic random walks,Sharpe −0.81 (the cost of trading noise),pass
-Hedge-ratio stability (pairs re-selected next quarter),17% re-selected; median beta change 6%; 4% move more than 25%,pass
-coint() lag choice: AIC vs BIC,"Same decision on 98% of 1,500 tests (default maxlag 18)",pass
-Cointegrated pairs vs chance,"12,390 with p < 0.05 against 10,002 by chance; 639 with p < 0.001 against 200",warn
-False discoveries among the 40 traded pairs,Median 40th p-value 0.013: chance alone gives about 80 pairs that low per window,fail
-Deflated Sharpe ratio (81 grid trials),11% probability the edge beats luck; PSR vs zero 69%,fail
+Look-ahead: rolling z-score uses only past data (.shift(1)),Passed: changing tomorrow's spread leaves today's z unchanged,pass
+Look-ahead: a trade opened at the close of day t earns nothing on day t,Passed,pass
+Hedge-ratio stability between quarters,"22% of pairs are selected again next quarter; their hedge ratio moves 12% (median), 28% move more than 25%",warn
+coint() defaults: AIC vs BIC lag choice,"Same decision on 97% of 1,500 tests; median lag 0 (AIC) vs 0 (BIC); default maximum lag 16 on 252 days",pass

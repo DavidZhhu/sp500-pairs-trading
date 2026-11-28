@@ -1,12 +1,16 @@
 """
 Phase 0 data pipeline: point-in-time S&P 500 universe + daily prices via yfinance.
 
+Prices come from Yahoo only. Point-in-time members Yahoo no longer carries (mostly acquired or
+delisted companies) have no price history; they are listed in missing_tickers.csv and left out.
+
 Outputs (under ./data):
     raw/sp500_historical_components.csv  cached copy of the fja05680/sp500 file
     universe_monthly.parquet             (month_end, ticker) PIT membership, one row per member per month
     prices/<TICKER>.parquet              per-ticker cache (resume-safe; re-runs skip cached tickers)
     prices.parquet                       all tickers combined, long format
     download_report.csv                  per-ticker status: ok / no_data, rows, first/last date
+    missing_tickers.csv                  point-in-time members with no Yahoo history
 
 Price columns:
     close      split-adjusted close (yfinance "Close")
@@ -23,12 +27,10 @@ Usage:
 from __future__ import annotations
 
 import argparse
-import os
 import time
 from pathlib import Path
 
 import pandas as pd
-import requests
 import yfinance as yf
 
 # ---------------------------------------------------------------- config
@@ -84,7 +86,7 @@ TICKER_ALIASES = {
     "TMK": "GL",     # Torchmark -> Globe Life (2019)
     "UTX": "RTX",    # United Technologies -> Raytheon Technologies (2020; Carrier/Otis spinoffs -> check)
     "WLTW": "WTW",   # Willis Towers Watson (2022)
-    # same company, but the successor's history is only on Tiingo (Yahoo dropped it)
+    # same company, but Yahoo has since dropped the successor's history, so these stay missing
     "COG": "CTRA",   # Cabot Oil & Gas -> Coterra (2021); Coterra acquired by Devon 2026-05-07
     "CDAY": "DAY",   # Ceridian -> Dayforce (2024)
     "CBS": "PARA",   # CBS -> ViacomCBS (VIAC, 2019) -> Paramount Global (PARA, 2022)
@@ -113,20 +115,6 @@ PERIOD_ALIASES = [
 MIN_COVERAGE = 0.90
 START_GRACE_DAYS = 31  # later than this -> accepted, but noted for review
 
-# Price ticker -> symbol to request from Tiingo when Yahoo has no history.
-# (EQR merged with AVB into Vivmark, 2026-08-17; Tiingo files EQR's history under VMRK.
-#  Bankrupt names continued trading OTC under a Q/B suffix.)
-TIINGO_SYMBOLS = {
-    "EQR": "VMRK",
-    "SIVB": "SIVBQ",
-    "FRC": "FRCB",
-    "MNK": "MNKKQ",
-    "ENDP": "ENDPQ",
-    "BBBY": "BBBYQ",
-}
-
-# Tiingo free tier: 50 requests/hour, 1000/day -> ~72s between requests.
-TIINGO_SLEEP = 75
 
 COLUMN_MAP = {
     "Open": "open",
@@ -314,101 +302,10 @@ def combine_cache(tickers: list[str]) -> pd.DataFrame:
             df = pd.read_parquet(_cache_path(t))
             if "source" not in df.columns:
                 df["source"] = "yahoo"
+            if (df["source"].astype(str) != "yahoo").any():   # Yahoo only, by design
+                continue
             frames.append(df)
     return pd.concat(frames, ignore_index=True) if frames else pd.DataFrame()
-
-
-# ---------------------------------------------------------------- Tiingo fallback
-def _tiingo_get(symbol: str, key: str, start=START, end=END) -> pd.DataFrame | None:
-    """One Tiingo daily-prices request. Returns None if the symbol is unknown."""
-    url = f"https://api.tiingo.com/tiingo/daily/{symbol}/prices"
-    headers = {"Authorization": f"Token {key}", "Content-Type": "application/json"}
-    for attempt in range(1, MAX_RETRIES + 1):
-        r = requests.get(url, params={"startDate": start, "endDate": end}, headers=headers, timeout=60)
-        if r.status_code == 200:
-            data = r.json()
-            return pd.DataFrame(data) if data else None
-        if r.status_code == 404:
-            return None
-        if r.status_code in (401, 403):
-            raise RuntimeError(f"Tiingo rejected the API key ({r.status_code}): {r.text[:200]}")
-        if r.status_code == 429 or "hourly" in r.text.lower():
-            print(f"  Tiingo rate limit hit, sleeping 10 min ({attempt}/{MAX_RETRIES})")
-            time.sleep(600)
-            continue
-        print(f"  Tiingo {symbol}: HTTP {r.status_code} {r.text[:120]}")
-        time.sleep(10 * attempt)
-    return None
-
-
-def _tiingo_tidy(raw: pd.DataFrame, ticker: str) -> pd.DataFrame:
-    """Convert Tiingo's raw prices to the same schema as the Yahoo data (split-adjusted OHLC)."""
-    df = raw.copy()
-    df["date"] = pd.to_datetime(df["date"]).dt.tz_localize(None).dt.normalize()
-    df = df.sort_values("date").reset_index(drop=True)
-    split = df["splitFactor"].fillna(1.0).replace(0, 1.0)
-    # factor to divide each day's raw price by = product of all LATER split ratios
-    later = split[::-1].cumprod()[::-1].shift(-1, fill_value=1.0)
-    out = pd.DataFrame({
-        "date": df["date"],
-        "ticker": ticker,
-        "open": df["open"] / later,
-        "high": df["high"] / later,
-        "low": df["low"] / later,
-        "close": df["close"] / later,
-        "adj_close": df["adjClose"],
-        "volume": (df["volume"] * later).astype(float),
-        "dividends": df["divCash"] / later,
-        "splits": split.where(split != 1.0, 0.0),
-        "source": "tiingo",
-    })
-    return out
-
-
-def fetch_tiingo(stints, price_tickers: list[str], refresh: bool = False) -> None:
-    """
-    For price tickers Yahoo couldn't supply, try Tiingo (needs TIINGO_API_KEY or .tiingo_key).
-    Results go through the same validate_series check as Yahoo data.
-    """
-    key = os.environ.get("TIINGO_API_KEY")
-    key_file = Path(__file__).resolve().parents[1] / ".tiingo_key"
-    if not key and key_file.exists():
-        key = key_file.read_text().strip()
-    if key == "your_token_here":
-        key = None
-    # tickers Tiingo already answered (not listed / rejected) are not re-requested unless refresh
-    log_path = DATA_DIR / "tiingo_log.csv"
-    tried = set() if refresh or not log_path.exists() else set(pd.read_csv(log_path)["price_ticker"])
-    todo = [t for t in price_tickers if refresh or (not _cache_path(t).exists() and t not in tried)]
-    if not todo:
-        return
-    if not key:
-        print(f"\n{len(todo)} tickers missing from Yahoo. Set TIINGO_API_KEY (or write it to .tiingo_key) "
-              "to fetch them from Tiingo.")
-        return
-
-    print(f"\nTiingo fallback: {len(todo)} tickers (~{len(todo) * TIINGO_SLEEP / 60:.0f} min at the free-tier rate)")
-    log = []
-    for n, t in enumerate(todo, 1):
-        sym = TIINGO_SYMBOLS.get(t, t).replace(".", "-")
-        raw = _tiingo_get(sym, key)
-        status = "not_on_tiingo"
-        if raw is not None and not raw.empty:
-            df = _tiingo_tidy(raw, t)
-            ok = _accept_or_reject(df, t, stints[t], "tiingo")
-            status = ("ok: " + validate_series(df["date"], stints[t])[1]) if ok else \
-                     f"rejected: {_rejections[-1]['reason']} (likely another company on a reused ticker)"
-        print(f"  [{n}/{len(todo)}] {t}" + (f" via {sym}" if sym != t else "") + f": {status}")
-        log.append({"price_ticker": t, "tiingo_symbol": sym, "status": status})
-        if n < len(todo):
-            time.sleep(TIINGO_SLEEP)
-    # append to the log so earlier runs' results are kept
-    log_path = DATA_DIR / "tiingo_log.csv"
-    new = pd.DataFrame(log)
-    if log_path.exists():
-        old = pd.read_csv(log_path)
-        new = pd.concat([old[~old["price_ticker"].isin(new["price_ticker"])], new])
-    new.sort_values("price_ticker").to_csv(log_path, index=False)
 
 
 def load_prices(field: str = "adj_close") -> pd.DataFrame:
@@ -438,7 +335,6 @@ def main():
     stints = index_stints(universe)
     revalidate_cache(tickers, stints)
     fetch_prices(tickers, stints, refresh=args.refresh)
-    fetch_tiingo(stints, [t for t in tickers if not _cache_path(t).exists()])
     if _rejections:
         rej = pd.DataFrame(_rejections).drop_duplicates()
         rej.to_csv(DATA_DIR / "rejected_series.csv", index=False)

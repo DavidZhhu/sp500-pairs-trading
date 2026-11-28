@@ -1,38 +1,75 @@
 # Pairs Trading on the Point-in-Time S&P 500 (Aug 2016 – Aug 2026)
 
-Phases 0–3 of the course guide ([docs/Pairs_Trading.pdf](docs/Pairs_Trading.pdf)), plus its validation checklist.
+Phases 0–3 of the course guide ([docs/Pairs_Trading.pdf](docs/Pairs_Trading.pdf)) and its validation checklist, built as the guide describes. The guide's own numbers are used throughout:
+- Yahoo prices;
+- one-year formation and three-month trading windows;
+- Engle–Granger with p < 0.05;
+- a half-life filter of 2–45 days;
+- entry ±2, exit ±0.5 and a 5-day cooldown;
+- 8 bps per round trip;
+- the 81-setting Phase 3 grid.
 
 **Visual summary:** [S&P 500 Pairs Backtest](https://claude.ai/artifact/X7H4U7amPHq6A8QsADJcNV) (private until you share it).
 
 ## Bottom line
 
-The target was a Sharpe ratio above **0.35**. Traded strictly out of sample, the strategy reaches **0.18** (Aug 2018 – Aug 2026), so the target is **not met**.
+Out of sample (Aug 2017 – Aug 2026), every phase loses money. The 0.35 Sharpe target is not met.
 
-| Book | Sharpe | Dev 2018–23 | Holdout 2023–26 |
-|---|---|---|---|
-| **Phase 3 walk-forward** (primary; parameters re-chosen each quarter from earlier quarters only) | **0.18** | 0.28 | −0.10 |
-| Phase 2.5 fixed rules | 0.03 | 0.26 | −0.46 |
-| Phase 2 + costs | 0.07 | 0.13 | −0.08 |
-| Phase 2 raw, no costs | 0.27 | 0.32 | 0.15 |
-| Best grid setting, picked with hindsight (not achievable) | 0.44 | 0.55 | 0.19 |
+| Book | Sharpe | Before costs | Return a year | Worst drawdown |
+|---|---|---|---|---|
+| **Phase 3** (grid setting fitted on each formation year) | **−0.37** | | −1.0% | −10.8% |
+| Phase 2.5 (guide's rules, costs, borrow fee) | −0.51 | −0.27 | −1.3% | −13.6% |
+| Phase 2 (enter ±2, exit 0, costs) | −0.38 | −0.22 | −1.1% | −11.7% |
+| Best grid setting held fixed, picked with hindsight | −0.17 | | | |
 
-- **Design and holdout:** the design was chosen on Aug 2018 – Oct 2023 and frozen ([docs/PROTOCOL.md](docs/PROTOCOL.md)). The Nov 2023 – Aug 2026 holdout was run once, afterwards.
-  - The strategy earns money in 7 of 9 calendar years.
-  - The holdout is lost almost entirely in two quarters, Nov 2025 – May 2026, which returned −1.1% and −2.4%. AI-driven moves then split stocks inside the same industry (STX +66% vs TEL −7%, WDAY −27%, INTU −20% in a day), and trades bled until each quarter ended.
-- **Statistical strength:** the deflated Sharpe ratio is 11%, i.e. the chance the edge beats what luck gives across the 81 grid trials. The 0.18 is not statistically distinguishable from zero.
-- **Earlier project:** this improves on its walk-forward Sharpe (−0.21). Three changes contributed:
-  - a 2-year formation window instead of 1 year;
-  - the 40 lowest-p-value pairs instead of a strict FDR cut, which left many quarters empty;
-  - each stock used in at most one pair.
-- **Why no higher number is reported:** values above 0.35 exist only with hindsight. The 0.44 setting and the single-split "dev winner" (0.40 over the whole period) were chosen on data they are then scored on.
+Why it loses:
+- **Most traded pairs are chance.** About 300 pairs pass p < 0.05 each quarter, and chance alone would produce about 270. Those false pairs don't mean-revert, so the book loses even before costs.
+- **In-sample fitting misleads.** The setting Phase 3 picks scores a Sharpe of about 10 on its own formation year, because that year is the one in which the pairs were found to be cointegrated. The setting then loses money in the next quarter.
+- **Grid search can't rescue it.** All 81 grid settings lose money when held fixed.
+
+## What the build adds where the guide is silent
+
+| Choice | Value |
+|---|---|
+| Hedge-ratio sign | Pairs need beta > 0 (both legs hedge each other) |
+| Regression direction | One Engle–Granger regression per pair, first ticker alphabetically as Y |
+| z-score lookback for Phase 2 / 2.5 | 60 days (the guide only gives the Phase 3 grid) |
+| Borrow fee | 50 bps a year on the short leg |
+| Capital | Equal share for every pair in a quarter; share counts held fixed during a trade |
+| End of a trading block | Open positions are closed; hedge ratios are re-estimated next quarter |
+| After a spinoff | At least 75% of the formation year must remain to re-estimate the hedge ratio |
+| Prices | Yahoo split- and dividend-adjusted close |
+
+## Comparison: a false-discovery-rate cut (not in the guide)
+
+`src/fdr_comparison.py` reruns the same three books, keeping only pairs that also pass a Benjamini–Hochberg cut at a 5% false discovery rate within each quarter. Nothing else changes.
+
+| Book | Strict guide | + FDR cut | Before costs (FDR) | Worst drawdown (FDR) |
+|---|---|---|---|---|
+| Phase 3 | −0.37 | **0.36** | 0.43 | −14.5% |
+| Phase 2.5 | −0.51 | 0.16 | 0.22 | −17.1% |
+| Phase 2 | −0.38 | 0.20 | 0.25 | −20.4% |
+
+- **Why it helps:** removing the chance pairs turns every book positive. Phase 3 + FDR clears the 0.35 target, just.
+- **How far to trust it:**
+  - It trades about 5 pairs a quarter, and 13 of the 37 quarters hold none, so a handful of trades drive the result.
+  - A Sharpe of 0.36 over nine years is 1.1 standard errors from zero, so it isn't statistically significant.
+  - Most of the gain comes from 2024–26 (Sharpe about 1 to 1.25 a year), with 2019 and 2021 negative.
+
+## Data: Yahoo only
+
+Yahoo no longer carries most companies that left the market. 105 of the 694 companies in the index between 2016 and 2026 have no Yahoo history, mostly acquisitions such as Hess, Discover, Juniper Networks and Walgreens. Prices exist for 91.8% of member-months.
+
+- **Survivorship bias:** delisted companies are absent, so the test leans towards survivors, which the guide warns about. With yfinance alone this can't be fully avoided.
+- **Excluded data:** the 86 Tiingo series from the earlier download sit unused in `data/_excluded_tiingo/`.
 
 ## Layout
 
 ```
 src/            pipeline (Phases 0-3), validation, summary tables
-data/           point-in-time universe, prices, corporate events, GICS (not for redistribution)
+data/           point-in-time universe, Yahoo prices, corporate events, GICS (not in git)
 results/        Phase 1 tests, books, grid, validation, summary/ (dashboard tables + page source), plots/
-docs/           course guide, PROTOCOL.md (frozen design, what was tried)
+docs/           course guide
 ```
 
 ## How to run
@@ -41,67 +78,48 @@ docs/           course guide, PROTOCOL.md (frozen design, what was tried)
 python3 -m venv venv && venv/bin/pip install -r requirements.txt
 ```
 
-Run every step from the repository root. `data/` is pre-filled (copied from the earlier project's download), so Phase 0 runs from the cache. Delisted names need a Tiingo key to re-download.
+Run every step from the repository root. `data/` is pre-filled, so Phase 0 runs from the cache.
 
 | Step | Command | Phase | Time |
 |---|---|---|---|
-| 1 | `venv/bin/python src/data_pipeline.py` | 0: point-in-time universe, Yahoo prices, Tiingo for delisted names | cached |
+| 1 | `venv/bin/python src/data_pipeline.py` | 0: point-in-time universe and Yahoo prices | cached |
 | 2 | `venv/bin/python src/data_checks.py` | 0: split check, anomaly flags, coverage heatmap | 10 s |
-| 3 | `venv/bin/python src/corporate_events.py` | 0: delistings, spinoffs, reviewed anomalies | 2 s |
-| 4 | `venv/bin/python src/gics.py` then `venv/bin/python src/gics_mapping.py` | 0: current GICS table, then point-in-time GICS industry groups | cached |
-| 5 | `venv/bin/python src/selection.py` | 1: Engle–Granger within industry groups, every quarter | ~12 min |
-| 6 | `venv/bin/python src/phase2.py` | 2 / 2.5: single-pair vectorised tests, walk-forward books | 30 s |
-| 7 | `venv/bin/python src/phase3.py` | 3: 81-setting grid, walk-forward re-tuning, single split | 2 min |
-| 8 | `venv/bin/python src/validation.py` | checklist | 2 min |
-| 9 | `venv/bin/python src/summary_data.py` | tables behind the visual summary | 20 s |
-
-## Design
-
-| Piece | Choice |
-|---|---|
-| Universe | S&P 500 member on the last formation day, point in time (fja05680/sp500 change log). 694 companies, 99.1% of member-months priced. |
-| Corporate actions | 79 delistings liquidated at the last real trade; 64 spinoffs close the pair the day before and restart formation after; 32 anomalies reviewed. All 2026 events were checked by web search. |
-| Buckets | GICS 4-digit industry group in force on the last formation day (point in time) |
-| Formation | 504 trading days, re-run every 63 days (33 quarterly blocks, Aug 2018 – Aug 2026) |
-| Test | Engle–Granger on log prices (`statsmodels.coint`, constant, AIC lags). Both orderings are tested, the more negative ADF statistic is kept, and its p-value is doubled. |
-| Fixed filters | p < 0.05, beta > 0, OU half-life 2–45 days (never tuned) |
-| Portfolio | Top 40 pairs by p-value, each stock in at most one pair, 1/40 of capital each |
-| Signal | Rolling z-score of the spread, with mean and std shifted one day. A decision at close t earns returns from t+1. Share counts are fixed while a trade is open. |
-| Phase 2.5 rules | Exit band 0.5, 5-day cooldown, stop at abs(z) 4. Forced exits at block end, before spinoffs, at delisting, and on leaving the index. |
-| Costs | 8 bps per round trip on gross notional + 50 bps a year on the short leg |
-| Phase 3 | Grid of entry {1.5, 2, 2.5} × exit {0, 0.25, 0.5} × stop {3.5, 4, 4.5} × lookback {20, 40, 60}. Primary rule: before each block, use the setting with the best Sharpe over all earlier blocks. |
+| 3 | `venv/bin/python src/corporate_events.py` | 0: spinoffs and reviewed anomalies | 2 s |
+| 4 | `venv/bin/python src/gics.py` | 0: one GICS2 / GICS4 code per ticker | cached |
+| 5 | `venv/bin/python src/selection.py` | 1: Engle–Granger within GICS4 groups, every quarter | ~4 min |
+| 6 | `venv/bin/python src/phase2.py` | 2 / 2.5: single-pair vectorised tests, walk-forward books | 1 min |
+| 7 | `venv/bin/python src/phase3.py` | 3: 81-setting grid fitted on each formation year | 3 min |
+| 8 | `venv/bin/python src/validation.py` | the guide's validation checklist | 1 min |
+| 9 | `venv/bin/python src/fdr_comparison.py` | comparison only: the same books with an FDR cut | 30 s |
+| 10 | `venv/bin/python src/summary_data.py` | tables behind the visual summary | 20 s |
 
 ## Results by phase
 
 - **Phase 0:**
-  - Coverage heatmap and anomaly plots: `data/checks/`.
-  - Split check: 164 vendor split records, 123 real splits and 41 spinoff-style factors.
+  - 589 of 694 companies have Yahoo prices.
+  - 161 split records were checked, 63 spinoffs close pairs, and 24 flagged anomalies were reviewed (`data/checks/` has the coverage heatmap and anomaly plots).
+  - Pairs are bucketed into 25 GICS4 industry groups.
 - **Phase 1:**
-  - 200,030 pair-quarter tests; 12,390 pass p < 0.05, against 10,002 expected by chance.
-  - At p < 0.001: 639 against 200.
-  - The strongest pairs carry real signal, but chance still supplies many of the 40 traded each quarter.
-- **Phase 2:** the guide's Phase 2.5 rules beat raw Phase 2 + costs on the development period (0.26 vs 0.13), but collapse in the holdout.
+  - 199,105 pair-quarter tests; 11,195 pass p < 0.05 with beta > 0, about 300 a quarter.
+  - Chance alone would put about 270 a quarter below p = 0.05.
+- **Phase 2:**
+  - A few single pairs work on their own, with the hedge ratio fixed from their first year: CMS/D 0.59, CMS/DUK 0.35, NWS/NWSA 0.30.
+  - KO/PEP loses (−0.33).
+  - The walk-forward books lose because most of the 300 pairs a quarter are noise.
 - **Phase 3:**
-  - Settings rank consistently: Spearman 0.60 between dev and holdout Sharpe across the 81 settings, with 40-day lookbacks best in both.
-  - Re-tuning on the formation window itself does worse (0.08), because those pairs were picked for mean-reverting in exactly that window.
+  - The setting chosen most often is entry 1.5, exit 0 and a 60-day lookback, the one that trades most.
+  - It looks best in sample and fails out of sample.
 
-## Validation checklist
+## Validation checklist (the guide's three checks)
 
 | Check | Result |
 |---|---|
-| `.shift(1)` unit test | Passed: changing tomorrow's spread never changes today's z |
-| One extra day of execution delay | 0.18 → 0.07 |
-| Deciding on tomorrow's z (look-ahead) | 0.18 → −4.97. A contrarian rule with look-ahead enters just before each divergence. |
-| Synthetic mean-reverting spreads / random walks | Sharpe 9.7 / −0.81 |
-| Hedge-ratio stability | 17% of pairs re-selected next quarter; median beta change 6% |
-| `coint()` AIC vs BIC lags | Same decision on 98% of 1,500 tests (default maxlag 18) |
-| Multiple testing | The 40th traded pair's p-value is about 0.013; chance alone gives ~80 pairs that low per quarter |
-| Probabilistic / deflated Sharpe | 69% chance the true Sharpe > 0; 11% after deflating for 81 trials |
+| Look-ahead: z-score uses only past data (`.shift(1)`) | Passed: changing tomorrow's spread leaves today's z unchanged |
+| Look-ahead: no same-day return | Passed: a trade opened at the close of day t earns nothing on day t |
+| Hedge-ratio stability | 22% of pairs are selected again next quarter; their hedge ratio moves 12% (median), and 28% move more than 25%. Rolling hedge-ratio plots: `results/plots/` |
+| `coint()` defaults | AIC and BIC lag choice agree on 97% of 1,500 tests; both pick lag 0 (median); default maximum lag 16 on 252 days |
 
 ## Limitations
 
-- 21 point-in-time tickers have no free price history (e.g. WestRock, SunTrust, Anadarko, Monsanto): 0.9% of member-months.
-- Positions are closed at the last traded close before a delisting. That is realistic for announced acquisitions and optimistic for sudden failures.
-- Point-in-time GICS comes from Wikipedia's edit history, which lags official changes by weeks.
+- Yahoo-only data leaves out 105 companies, mostly acquired ones.
 - Fills are at the close, with no market-impact model beyond the flat 8 bps.
-- The holdout has now been seen. Any further change has to be judged on new data (e.g. pre-2016 or after Aug 2026), not on this period.

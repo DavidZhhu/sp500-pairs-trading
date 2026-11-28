@@ -10,6 +10,7 @@ Phases 0–3 of the course guide ([docs/Pairs_Trading.pdf](docs/Pairs_Trading.pd
 - the 81-setting Phase 3 grid.
 
 **Visual summary:** [S&P 500 Pairs Backtest](https://claude.ai/artifact/X7H4U7amPHq6A8QsADJcNV) (private until you share it).
+**Results summary:** [docs/SUMMARY.md](docs/SUMMARY.md) has the numbers for every phase and an index of figures and tables.
 
 ## Bottom line
 
@@ -69,7 +70,7 @@ Yahoo no longer carries most companies that left the market. 105 of the 694 comp
 src/            pipeline (Phases 0-3), validation, summary tables
 data/           point-in-time universe, Yahoo prices, corporate events, GICS (not in git)
 results/        Phase 1 tests, books, grid, validation, summary/ (dashboard tables + page source), plots/
-docs/           course guide
+docs/           course guide, SUMMARY.md (results and figure index)
 ```
 
 ## How to run
